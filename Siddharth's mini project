@@ -1,0 +1,1616 @@
+<html lang="en">
+ <head>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body style="background-color: #fafbfc;">
+  <img src="https://yourdomain.com/path/to/dish.jpg" alt="French Onion Soup" ...>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FOODPOINT Restaurant V2</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    html, body {
+      height: 100%;
+      width: 100%;
+    }
+    
+    .page {
+      display: none;
+      min-height: 100%;
+      width: 100%;
+    }
+    
+    .page.active {
+      display: block;
+    }
+    
+    .hero-pattern {
+      background-image: 
+        radial-gradient(circle at 20% 30%, rgba(255, 107, 107, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% 70%, rgba(255, 195, 113, 0.1) 0%, transparent 50%);
+    }
+    
+    .glass-effect {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    
+    .menu-card {
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .menu-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      transition: left 0.5s;
+    }
+    
+    .menu-card:hover::before {
+      left: 100%;
+    }
+    
+    .menu-card:hover {
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+    }
+    
+    .floating-animation {
+      animation: float 3s ease-in-out infinite;
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    .pulse-animation {
+      animation: pulse 2s ease-in-out infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    
+    .gradient-text {
+      background: linear-gradient(135deg, #ff6b6b 0%, #ffc371 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .nav-sticky {
+      transition: all 0.3s ease;
+    }
+    
+    .nav-sticky.scrolled {
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    }
+    
+    .dish-image {
+      position: relative;
+      overflow: hidden;
+      border-radius: 16px;
+    }
+    
+    .dish-image::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, transparent 50%, rgba(0, 0, 0, 0.3) 100%);
+    }
+    
+    .btn-modern {
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+    
+    .btn-modern::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.3);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+    
+    .btn-modern:hover::before {
+      width: 300px;
+      height: 300px;
+    }
+    
+    .stats-counter {
+      font-variant-numeric: tabular-nums;
+    }
+    
+    .loading-spinner {
+      border: 3px solid #f3f4f6;
+      border-top: 3px solid #ff6b6b;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    .section-title::after {
+      content: '';
+      display: block;
+      width: 60px;
+      height: 4px;
+      background: linear-gradient(90deg, #ff6b6b, #ffc371);
+      margin: 16px auto 0;
+      border-radius: 2px;
+    }
+    
+    .testimonial-card {
+      background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+      transition: all 0.3s ease;
+    }
+    
+    .testimonial-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+    }
+    
+    .category-pill {
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .category-pill:hover {
+      transform: translateY(-2px);
+    }
+    
+    .category-pill.active {
+      background: linear-gradient(135deg, #ff6b6b 0%, #ffc371 100%);
+      color: white;
+      box-shadow: 0 4px 12px rgba(255, 107, 107, 0.4);
+    }
+    
+    .price-badge {
+      background: linear-gradient(135deg, #ff6b6b 0%, #ffc371 100%);
+      color: white;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 18px;
+    }
+  </style> <!-- Navigation -->
+  <nav id="navbar" class="nav-sticky fixed w-full top-0 z-50" style="background-color: #ffffff;">
+   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex justify-between items-center h-20">
+     <div class="flex items-center">
+      <div class="text-4xl mr-3 floating-animation">
+       ð½ï¸
+      </div>
+      <div>
+       <h1 id="nav-restaurant-name" class="text-2xl font-bold gradient-text">FOODPOINT</h1>
+       <p id="nav-tagline" class="text-xs" style="color: #6b7280;">Where every meal is a masterpiece</p>
+      </div>
+     </div>
+     <div class="hidden md:flex items-center space-x-1"><a href="#" data-page="home" class="nav-link px-4 py-2 rounded-lg text-sm font-semibold transition-all" style="color: #1f2937;">Home</a> <a href="#" data-page="menu" class="nav-link px-4 py-2 rounded-lg text-sm font-semibold transition-all" style="color: #1f2937;">Menu</a> <a href="#" data-page="about" class="nav-link px-4 py-2 rounded-lg text-sm font-semibold transition-all" style="color: #1f2937;">About</a> <a href="#" data-page="gallery" class="nav-link px-4 py-2 rounded-lg text-sm font-semibold transition-all" style="color: #1f2937;">Gallery</a> <a href="#" data-page="testimonials" class="nav-link px-4 py-2 rounded-lg text-sm font-semibold transition-all" style="color: #1f2937;">Reviews</a> <a href="#" data-page="contact" class="nav-link px-4 py-2 rounded-lg text-sm font-semibold transition-all" style="color: #1f2937;">Contact</a> <a href="#" data-page="booking" class="btn-modern ml-4 px-6 py-2 rounded-full text-sm font-bold text-white" style="background: linear-gradient(135deg, #ff6b6b 0%, #ffc371 100%);">Book Now</a>
+     </div><button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg" style="color: #1f2937;">
+      <svg class="h-6 w-6" fill="none" viewbox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+      </svg></button>
+    </div>
+   </div><!-- Mobile menu -->
+   <div id="mobile-menu" class="hidden md:hidden" style="background-color: #ffffff; border-top: 1px solid #e5e7eb;">
+    <div class="px-4 pt-2 pb-4 space-y-2"><a href="#" data-page="home" class="mobile-nav-link block px-4 py-3 rounded-lg text-sm font-semibold" style="color: #1f2937;">Home</a> <a href="#" data-page="menu" class="mobile-nav-link block px-4 py-3 rounded-lg text-sm font-semibold" style="color: #1f2937;">Menu</a> <a href="#" data-page="about" class="mobile-nav-link block px-4 py-3 rounded-lg text-sm font-semibold" style="color: #1f2937;">About</a> <a href="#" data-page="gallery" class="mobile-nav-link block px-4 py-3 rounded-lg text-sm font-semibold" style="color: #1f2937;">Gallery</a> <a href="#" data-page="testimonials" class="mobile-nav-link block px-4 py-3 rounded-lg text-sm font-semibold" style="color: #1f2937;">Reviews</a> <a href="#" data-page="contact" class="mobile-nav-link block px-4 py-3 rounded-lg text-sm font-semibold" style="color: #1f2937;">Contact</a> <a href="#" data-page="booking" class="mobile-nav-link block px-4 py-3 rounded-lg text-sm font-bold text-center text-white" style="background: linear-gradient(135deg, #ff6b6b 0%, #ffc371 100%);">Book Now</a>
+    </div>
+   </div>
+  </nav><!-- Home Page -->
+  <div id="home-page" class="page active"><!-- Hero Section -->
+   <section class="hero-pattern pt-20 min-h-full flex items-center" style="width: 100%; background-color: #fff7ed;">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+     <div class="grid md:grid-cols-2 gap-12 items-center">
+      <div>
+       <div class="inline-block px-4 py-2 rounded-full mb-6" style="background-color: #ffedd5; color: #c2410c;"><span class="text-sm font-semibold">â¨ Welcome to Fine Dining</span>
+       </div>
+       <h1 id="hero-title" class="text-5xl md:text-7xl font-bold mb-6" style="color: #1f2937; line-height: 1.1;">Exceptional<br>
+        Culinary<br><span class="gradient-text">Experience</span></h1>
+       <p id="hero-subtitle" class="text-xl mb-8" style="color: #6b7280;">Savor the finest flavors crafted by master chefs using premium ingredients and time-honored techniques</p>
+       <div class="flex flex-wrap gap-4"><a href="#" data-page="booking" id="cta-button" class="btn-modern px-8 py-4 rounded-full text-lg font-bold text-white inline-flex items-center" style="background: linear-gradient(135deg, #ff6b6b 0%, #ffc371 100%);"> Reserve Your Table 
+         <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+         </svg></a> <a href="#" data-page="menu" class="px-8 py-4 rounded-full text-lg font-bold border-2 inline-flex items-center transition-all" style="color: #ff6b6b; border-color: #ff6b6b;"> View Menu </a>
+       </div><!-- Stats -->
+       <div class="grid grid-cols-3 gap-6 mt-12">
+        <div class="text-center">
+         <div class="stats-counter text-3xl font-bold gradient-text mb-1">
+          25+
+         </div>
+         <div class="text-sm" style="color: #6b7280;">
+          Years Excellence
+         </div>
+        </div>
+        <div class="text-center">
+         <div class="stats-counter text-3xl font-bold gradient-text mb-1">
+          200+
+         </div>
+         <div class="text-sm" style="color: #6b7280;">
+          Signature Dishes
+         </div>
+        </div>
+        <div class="text-center">
+         <div class="stats-counter text-3xl font-bold gradient-text mb-1">
+          100k+
+         </div>
+         <div class="text-sm" style="color: #6b7280;">
+          Happy Guests
+         </div>
+        </div>
+       </div>
+      </div>
+      <div class="relative">
+       <div class="floating-animation">
+        <div class="rounded-3xl overflow-hidden shadow-2xl" style="background-color: #f3f4f6;"><img src="" alt="Today's Special Dish" style="width: 100%; height: 400px; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.background='linear-gradient(135deg, #ff6b6b 0%, #ffc371 100%)'; this.parentElement.innerHTML='<div class=\'p-8 text-center text-white\'><div class=\'text-9xl mb-4\'>ð±</div><h3 class=\'text-2xl font-bold mb-2\'>Today\'s Special</h3><p class=\'text-lg opacity-90\'>Chef\'s Premium Selection</p></div>';">
+        </div>
+       </div><!-- Floating badges -->
+       <div class="absolute -top-4 -left-4 glass-effect px-6 py-3 rounded-2xl shadow-lg pulse-animation">
+        <div class="flex items-center"><span class="text-2xl mr-2">â­</span>
+         <div>
+          <div class="text-xs" style="color: #6b7280;">
+           Rated
+          </div>
+          <div class="font-bold" style="color: #1f2937;">
+           5.0/5.0
+          </div>
+         </div>
+        </div>
+       </div>
+       <div class="absolute -bottom-4 -right-4 glass-effect px-6 py-3 rounded-2xl shadow-lg">
+        <div class="flex items-center"><span class="text-2xl mr-2">ð</span>
+         <div>
+          <div class="text-xs" style="color: #6b7280;">
+           Award
+          </div>
+          <div class="font-bold" style="color: #1f2937;">
+           Michelin Star
+          </div>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- Features Section -->
+   <section class="py-20" style="background-color: #ffffff; width: 100%;">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+     <div class="grid md:grid-cols-4 gap-8">
+      <div class="text-center p-6 rounded-2xl transition-all hover:shadow-lg" style="background-color: #fafbfc;">
+       <div class="text-5xl mb-4">
+        ð¨âð³
+       </div>
+       <h3 class="text-xl font-bold mb-2" style="color: #1f2937;">Expert Chefs</h3>
+       <p class="text-sm" style="color: #6b7280;">Master culinary artists with decades of experience</p>
+      </div>
+      <div class="text-center p-6 rounded-2xl transition-all hover:shadow-lg" style="background-color: #fafbfc;">
+       <div class="text-5xl mb-4">
+        ð¥
+       </div>
+       <h3 class="text-xl font-bold mb-2" style="color: #1f2937;">Fresh Ingredients</h3>
+       <p class="text-sm" style="color: #6b7280;">Locally sourced premium quality ingredients daily</p>
+      </div>
+      <div class="text-center p-6 rounded-2xl transition-all hover:shadow-lg" style="background-color: #fafbfc;">
+       <div class="text-5xl mb-4">
+        ð·
+       </div>
+       <h3 class="text-xl font-bold mb-2" style="color: #1f2937;">Fine Wines</h3>
+       <p class="text-sm" style="color: #6b7280;">Curated collection from world-class vineyards</p>
+      </div>
+      <div class="text-center p-6 rounded-2xl transition-all hover:shadow-lg" style="background-color: #fafbfc;">
+       <div class="text-5xl mb-4">
+        â¨
+       </div>
+       <h3 class="text-xl font-bold mb-2" style="color: #1f2937;">Elegant Ambiance</h3>
+       <p class="text-sm" style="color: #6b7280;">Sophisticated atmosphere for memorable dining</p>
+      </div>
+     </div>
+    </div>
+   </section>
+  </div><!-- Menu Page -->
+  <div id="menu-page" class="page">
+   <section class="py-20" style="background-color: #fafbfc; width: 100%; min-height: 100%;">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+     <div class="text-center mb-16">
+      <h2 class="text-5xl font-bold mb-4 section-title" style="color: #1f2937;">Our Signature Menu</h2>
+      <p class="text-xl" style="color: #6b7280;">Discover culinary excellence in every dish</p>
+     </div><!-- Category Pills -->
+     <div class="flex flex-wrap justify-center gap-3 mb-12"><button class="category-pill px-6 py-3 rounded-full font-semibold text-sm active" data-category="starters" style="background-color: #ffffff; color: #1f2937; box-shadow: 0 2px 8px rgba(0,0,0,0.1);"> ð¥ Starters </button> <button class="category-pill px-6 py-3 rounded-full font-semibold text-sm" data-category="mains" style="background-color: #ffffff; color: #1f2937; box-shadow: 0 2px 8px rgba(0,0,0,0.1);"> ð½ï¸ Main Course </button> <button class="category-pill px-6 py-3 rounded-full font-semibold text-sm" data-category="seafood" style="background-color: #ffffff; color: #1f2937; box-shadow: 0 2px 8px rgba(0,0,0,0.1);"> ð¦Seafood </button> <button class="category-pill px-6 py-3 rounded-full font-semibold text-sm" data-category="desserts" style="background-color: #ffffff; color: #1f2937; box-shadow: 0 2px 8px rgba(0,0,0,0.1);"> ð° Desserts </button> <button class="category-pill px-6 py-3 rounded-full font-semibold text-sm" data-category="drinks" style="background-color: #ffffff; color: #1f2937; box-shadow: 0 2px 8px rgba(0,0,0,0.1);"> ð¹ Beverages </button>
+     </div><!-- Menu Grid -->
+     <div id="menu-items-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-8"><!-- Starters -->
+      <div class="menu-item menu-card rounded-2xl overflow-hidden" data-category="starters" style="background-color: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+       <div class="dish-image h-56" style="background-color: #f3f4f6;"><img src="/home/aiktc/Downloads/restaurent website image/pav bhaji image.jpeg" alt="French Onion Soup" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð²</div><div style=\'font-size: 14px;\'>Image placeholder</div></div>';">
+       </div>
+       <div class="p-6">
+        <div class="flex justify-between items-start mb-3">
+         <h3 class="text-2xl font-bold" style="color: #1f2937;">Pav Bhaji</h3><span class="price-badge">â¹130</span>
+        </div>
+        <p class="text-sm mb-4" style="color: #6b7280;">A flavorful blend of slow-cooked mashed vegetables simmered in aromatic spices, served with butter-toasted pav, fresh onions, and a squeeze of lemon for the perfect street-style finish.</p>
+        <div class="flex items-center text-sm" style="color: #ff6b6b;"><span class="mr-2">â­â­â­â­â­</span> <span>Chef's Recommendation</span>
+        </div>
+       </div>
+      </div>
+      <div class="menu-item menu-card rounded-2xl overflow-hidden" data-category="starters" style="background-color: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+       <div class="dish-image h-56" style="background-color: #f3f4f6;"><img src="/home/aiktc/Downloads/restaurent website image/masala dosa image.jpg" alt="Caesar Salad" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð¥</div><div style=\'font-size: 14px;\'>Image placeholder</div></div>';">
+       </div>
+       <div class="p-6">
+        <div class="flex justify-between items-start mb-3">
+         <h3 class="text-2xl font-bold" style="color: #1f2937;">Masala Dosa</h3><span class="price-badge">â¹89</span>
+        </div>
+        <p class="text-sm mb-4" style="color: #6b7280;">Crisp romaine lettuce tossed with authentic Caesar dressing, aged parmesan, and house-made croutons.</p>
+        <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold" style="background-color: #d1fae5; color: #065f46;">
+         Vegetarian
+        </div>
+       </div>
+      </div>
+      <div class="menu-item menu-card rounded-2xl overflow-hidden" data-category="starters" style="background-color: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+       <div class="dish-image h-56" style="background-color: #f3f4f6;"><img src="/home/aiktc/Downloads/restaurent website image/veg hakka noodels.jpg" alt="Bruschetta Trio" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð</div><div style=\'font-size: 14px;\'>Image placeholder</div></div>';">
+       </div>
+       <div class="p-6">
+        <div class="flex justify-between items-start mb-3">
+         <h3 class="text-2xl font-bold" style="color: #1f2937;">Veg Hakka Noodles</h3><span class="price-badge">â¹120</span>
+        </div>
+        <p class="text-sm mb-4" style="color: #6b7280;">Stir-fried wheat noodles tossed with crisp vegetables, aromatic garlic, and light soy seasoning, delivering a flavorful and perfectly balanced Indo-Chinese classic.</p>
+        <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold" style="background-color: #fef3c7; color: #92400e;">
+         Popular Choice
+        </div>
+       </div>
+      </div>
+      <div class="menu-item menu-card rounded-2xl overflow-hidden" data-category="starters" style="background-color: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+       <div class="dish-image h-56" style="background-color: #f3f4f6;"><img src="/home/aiktc/Downloads/restaurent website image/Caprese Salad image.jpg" alt="Caprese Salad" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð¥</div><div style=\'font-size: 14px;\'>Image placeholder</div></div>';">
+       </div>
+       <div class="p-6">
+        <div class="flex justify-between items-start mb-3">
+         <h3 class="text-2xl font-bold" style="color: #1f2937;">Caprese Salad</h3><span class="price-badge">â¹67</span>
+        </div>
+        <p class="text-sm mb-4" style="color: #6b7280;">A refreshing Italian classic featuring ripe tomatoes, creamy mozzarella, and fragrant basil, drizzled with extra virgin olive oil for a clean, vibrant, and naturally rich flavor.</p>
+        <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold" style="background-color: #d1fae5; color: #065f46;">
+         Vegetarian
+        </div>
+       </div>
+      </div>
+      <div class="menu-item menu-card rounded-2xl overflow-hidden" data-category="starters" style="background-color: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+       <div class="dish-image h-56" style="background-color: #f3f4f6;"><img src="/home/aiktc/Downloads/restaurent website image/Cheesy-Garlic-Bread-image.jpeg" alt="Shrimp Cocktail" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð¦</div><div style=\'font-size: 14px;\'>Image placeholder</div></div>';">
+       </div>
+       <div class="p-6">
+        <div class="flex justify-between items-start mb-3">
+         <h3 class="text-2xl font-bold" style="color: #1f2937;">Cheesy Garlic Bread</h3><span class="price-badge">â¹155</span>
+        </div>
+        <p class="text-sm mb-4" style="color: #6b7280;">Golden toasted bread layered with buttery garlic and melted cheese, offering a warm, comforting bite with irresistible aroma and richness.</p>
+        <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold" style="background-color: #fef3c7; color: #92400e;">
+         Classic
+        </div>
+       </div>
+      </div>
+      <div class="menu-item menu-card rounded-2xl overflow-hidden" data-category="starters" style="background-color: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+       <div class="dish-image h-56" style="background-color: #f3f4f6;"><img src="/home/aiktc/Downloads/restaurent website image/deep fried camemert image.jpg" alt="Stuffed Mushrooms" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð</div><div style=\'font-size: 14px;\'>Image placeholder</div></div>';">
+       </div>
+       <div class="p-6">
+        <div class="flex justify-between items-start mb-3">
+         <h3 class="text-2xl font-bold" style="color: #1f2937;">Deep Fried Camembert</h3><span class="price-badge">â¹210</span>
+        </div>
+        <p class="text-sm mb-4" style="color: #6b7280;">Creamy Camembert coated in a crisp golden crust, delivering a luxurious blend of crunchy exterior and soft, velvety cheese within.</p>
+        <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold" style="background-color: #d1fae5; color: #065f46;">
+         Non-Vegetarian
+        </div>
+       </div>
+      </div>
+      <div class="menu-item menu-card rounded-2xl overflow-hidden" data-category="starters" style="background-color: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+       <div class="dish-image h-56" style="background-color: #f3f4f6;"><img src="file:///home/aiktc/Downloads/restaurent%20website%20image/paneer%20tika%20image.webp" alt="Calamari Fritti" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð¦</div><div style=\'font-size: 14px;\'>Image placeholder</div></div>';">
+       </div>
+       <div class="p-6">
+        <div class="flex justify-between items-start mb-3">
+         <h3 class="text-2xl font-bold" style="color: #1f2937;">Panner Tikka</h3><span class="price-badge">â¹189</span>
+        </div>
+        <p class="text-sm mb-4" style="color: #6b7280;">Tender paneer cubes marinated in aromatic spices and char-grilled to perfection, offering smoky flavors and a rich, satisfying bite.</p>
+        <div class="flex items-center text-sm" style="color: #ff6b6b;"><span class="mr-2">â­â­â­â­â­</span> <span>Guest Favorite</span>
+        </div>
+       </div>
+      </div>
+      <div class="menu-item menu-card rounded-2xl overflow-hidden" data-category="starters" style="background-color: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+       <div class="dish-image h-56" style="background-color: #f3f4f6;"><img src="/home/aiktc/Downloads/restaurent website image/spring-rolls images.jpg" alt="Spring Rolls" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð¥¢</div><div style=\'font-size: 14px;\'>Image placeholder</div></div>';">
+       </div>
+       <div class="p-6">
+        <div class="flex justify-between items-start mb-3">
+         <h3 class="text-2xl font-bold" style="color: #1f2937;">Spring Rolls</h3><span class="price-badge">â¹240</span>
+        </div>
+        <p class="text-sm mb-4" style="color: #6b7280;">Tender paneer cubes marinated in aromatic spices and char-grilled to perfection, offering smoky flavors and a rich, satisfying bite.</p>
+        <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold" style="background-color: #d1fae5; color: #065f46;">
+         Vegan Option
+        </div>
+       </div>
+      </div><!-- Mains -->
+      <div class="menu-item menu-card rounded-2xl overflow-hidden hidden" data-category="mains" style="background-color: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+       <div class="dish-image h-56" style="background-color: #f3f4f6;"><img src="file:///C:/Users/Shivam/Desktop/canva%20restaurant%20website%204/restaurent%20website%20image/paneer%20butter%20masala%20image.JPG" alt="Filet Mignon" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð¥©</div><div style=\'font-size: 14px;\'>Image placeholder</div></div>';">
+       </div>
+       <div class="p-6">
+        <div class="flex justify-between items-start mb-3">
+         <h3 class="text-2xl font-bold" style="color: #1f2937;">Butter Paneer with Naan</h3><span class="price-badge">â¹549</span>
+        </div>
+        <p class="text-sm mb-4" style="color: #6b7280;">Soft paneer cubes simmered in a rich, creamy tomato gravy, served alongside warm, butter-brushed naan for a comforting and indulgent North Indian classic.</p>
+        <div class="flex items-center text-sm" style="color: #ff6b6b;"><span class="mr-2">â­â­â­â­â­</span> <span>Signature Dish</span>
+        </div>
+       </div>
+      </div>
+      <div class="menu-item menu-card rounded-2xl overflow-hidden hidden" data-category="mains" style="background-color: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+       <div class="dish-image h-56" style="background-color: #f3f4f6;"><img src="file:///C:/Users/Shivam/Desktop/canva%20restaurant%20website%204/restaurent%20website%20image/Chicken-Biryani%20image.jpg" alt="Beef Wellington" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð¥</div><div style=\'font-size: 14px;\'>Image placeholder</div></div>';">
+       </div>
+       <div class="p-6">
+        <div class="flex justify-between items-start mb-3">
+         <h3 class="text-2xl font-bold" style="color: #1f2937;">Non-Veg Biryani</h3><span class="price-badge">â¹399</span>
+        </div>
+        <p class="text-sm mb-4" style="color: #6b7280;">Aromatic basmati rice layered with tender, spice-marinated meat, slow-cooked with caramelized onions, herbs, and fragrant whole spices, creating a rich and flavorful Hyderabadi-style delicacy.</p>
+        <div class="flex items-center text-sm" style="color: #ff6b6b;"><span class="mr-2">â­â­â­â­â­</span> <span>Chef's Special</span>
+        </div>
+       </div>
+      </div>
+      <div class="menu-item menu-card rounded-2xl overflow-hidden hidden" data-category="mains" style="background-color: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+       <div class="dish-image h-56" style="background-color: #f3f4f6;"><img src="file:///C:/Users/Shivam/Desktop/canva%20restaurant%20website%204/restaurent%20website%20image/Pepperoni%20Pizza%20image.webp" alt="Duck Confit" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð¦</div><div style=\'font-size: 14px;\'>Image placeholder</div></div>';">
+       </div>
+       <div class="p-6">
+        <div class="flex justify-between items-start mb-3">
+         <h3 class="text-2xl font-bold" style="color: #1f2937;">Pepperoni Pizza</h3><span class="price-badge">â¹549</span>
+        </div>
+        <p class="text-sm mb-4" style="color: #6b7280;">A classic hand-tossed pizza topped with zesty tomato sauce, molten mozzarella, and perfectly crisp pepperoni slices, baked to golden perfection for a bold and flavorful bite.</p>
+        <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold" style="background-color: #fef3c7; color: #92400e;">
+         Traditional Italian
+        </div>
+       </div>
+      </div>
+      <div class="menu-item menu-card rounded-2xl overflow-hidden hidden" data-category="mains" style="background-color: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+       <div class="dish-image h-56" style="background-color: #f3f4f6;"><img src="file:///C:/Users/Shivam/Desktop/canva%20restaurant%20website%204/restaurent%20website%20image/Margherita%20Pizza%20image.webp" alt="Lamb Rack" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð</div><div style=\'font-size: 14px;\'>Image placeholder</div></div>';">
+       </div>
+       <div class="p-6">
+        <div class="flex justify-between items-start mb-3">
+         <h3 class="text-2xl font-bold" style="color: #1f2937;">Margherita Pizza</h3><span class="price-badge">â¹478</span>
+        </div>
+        <p class="text-sm mb-4" style="color: #6b7280;">A classic wood-fired pizza topped with fresh tomatoes, mozzarella, and basil, celebrated for its simple yet timeless flavors.</p>
+        <div class="flex items-center text-sm" style="color: #ff6b6b;"><span class="mr-2">â­â­â­â­â­</span> <span>Premium Cut</span>
+        </div>
+       </div>
+      </div>
+      <div class="menu-item menu-card rounded-2xl overflow-hidden hidden" data-category="mains" style="background-color: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+       <div class="dish-image h-56" style="background-color: #f3f4f6;"><img src="file:///C:/Users/Shivam/Desktop/canva%20restaurant%20website%204/restaurent%20website%20image/Pasta%20Alfredo%20image.jpg" alt="Chicken Marsala" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð</div><div style=\'font-size: 14px;\'>Image placeholder</div></div>';">
+       </div>
+       <div class="p-6">
+        <div class="flex justify-between items-start mb-3">
+         <h3 class="text-2xl font-bold" style="color: #1f2937;">Pasta Alfredo</h3><span class="price-badge">â¹256</span>
+        </div>
+        <p class="text-sm mb-4" style="color: #6b7280;">Silky pasta tossed in a rich, creamy Alfredo sauce, offering a smooth, indulgent experience with every forkful.</p>
+        <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold" style="background-color: #fef3c7; color: #92400e;">
+         Italian Classic
+        </div>
+       </div>
+      </div>
+      <div class="menu-item menu-card rounded-2xl overflow-hidden hidden" data-category="mains" style="background-color: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+       <div class="dish-image h-56" style="background-color: #f3f4f6;"><img src="file:///C:/Users/Shivam/Desktop/canva%20restaurant%20website%204/restaurent%20website%20image/Ramen%20Bowl%20image.avif" alt="Pork Tenderloin" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð¥©</div><div style=\'font-size: 14px;\'>Image placeholder</div></div>';">
+       </div>
+       <div class="p-6">
+        <div class="flex justify-between items-start mb-3">
+         <h3 class="text-2xl font-bold" style="color: #1f2937;">Ramen Bowl</h3><span class="price-badge">â¹500</span>
+        </div>
+        <p class="text-sm mb-4" style="color: #6b7280;">A hearty Japanese broth served with noodles, vegetables, and toppings, delivering deep umami warmth and comforting richness.</p>
+        <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold" style="background-color: #fef3c7; color: #92400e;">
+         Seasonal
+        </div>
+       </div>
+      </div>
+      <div class="menu-item menu-card rounded-2xl overflow-hidden hidden" data-category="mains" style="background-color: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+       <div class="dish-image h-56" style="background-color: #f3f4f6;"><img src="file:///C:/Users/Shivam/Desktop/canva%20restaurant%20website%204/restaurent%20website%20image/rajma_chawal%20image.png" alt="Veal Piccata" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð½ï¸</div><div style=\'font-size: 14px;\'>Image placeholder</div></div>';">
+       </div>
+       <div class="p-6">
+        <div class="flex justify-between items-start mb-3">
+         <h3 class="text-2xl font-bold" style="color: #1f2937;">Rajma Chawal</h3><span class="price-badge">â¹249</span>
+        </div>
+        <p class="text-sm mb-4" style="color: #6b7280;">Slow-cooked kidney beans simmered in aromatic spices, served over steamed rice for a wholesome, soulful North Indian classic.</p>
+        <div class="flex items-center text-sm" style="color: #ff6b6b;"><span class="mr-2">â­â­â­â­â­</span> <span>Chef's Choice</span>
+        </div>
+       </div>
+      </div>
+      <div class="menu-item menu-card rounded-2xl overflow-hidden hidden" data-category="mains" style="background-color: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+       <div class="dish-image h-56" style="background-color: #f3f4f6;"><img src="file:///C:/Users/Shivam/Desktop/canva%20restaurant%20website%204/restaurent%20website%20image/chole-bhature%20image.webp" alt="Ribeye Steak" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð¥©</div><div style=\'font-size: 14px;\'>Image placeholder</div></div>';">
+       </div>
+       <div class="p-6">
+        <div class="flex justify-between items-start mb-3">
+         <h3 class="text-2xl font-bold" style="color: #1f2937;">Chole Bhature</h3><span class="price-badge">â¹220</span>
+        </div>
+        <p class="text-sm mb-4" style="color: #6b7280;">Fluffy bhature paired with spicy, tangy chickpea curry, creating a bold, indulgent, and crowd-favorite combination.</p>
+        <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold" style="background-color: #fef3c7; color: #92400e;">
+         Indian Dish
+        </div>
+       </div>
+      </div><!-- Seafood -->
+      <div class="menu-item menu-card rounded-2xl overflow-hidden hidden" data-category="seafood" style="background-color: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+       <div class="dish-image h-56" style="background-color: #f3f4f6;"><img src="file:///C:/Users/Shivam/Desktop/canva%20restaurant%20website%204/restaurent%20website%20image/Atlantic%20Salmon%20image.webp" alt="Atlantic Salmon" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð</div><div style=\'font-size: 14px;\'>Image placeholder</div></div>';">
+       </div>
+       <div class="p-6">
+        <div class="flex justify-between items-start mb-3">
+         <h3 class="text-2xl font-bold" style="color: #1f2937;">Atlantic Salmon</h3><span class="price-badge">â¹476</span>
+        </div>
+        <p class="text-sm mb-4" style="color: #6b7280;">Delicately seasoned salmon fillet cooked to perfection, offering buttery texture and rich, clean ocean flavor.</p>
+        <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold" style="background-color: #dcfce7; color: #166534;">
+         Heart Healthy
+        </div>
+       </div>
+      </div>
+      <div class="menu-item menu-card rounded-2xl overflow-hidden hidden" data-category="seafood" style="background-color: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+       <div class="dish-image h-56" style="background-color: #f3f4f6;"><img src="file:///C:/Users/Shivam/Desktop/canva%20restaurant%20website%204/restaurent%20website%20image/grilled%20salmon%20image.webp" alt="Lobster Thermidor" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð¦</div><div style=\'font-size: 14px;\'>Image placeholder</div></div>';">
+       </div>
+       <div class="p-6">
+        <div class="flex justify-between items-start mb-3">
+         <h3 class="text-2xl font-bold" style="color: #1f2937;">Grilled Salmon</h3><span class="price-badge">â¹510</span>
+        </div>
+        <p class="text-sm mb-4" style="color: #6b7280;">Tender salmon fillet grilled to perfection with a light seasoning, served with fresh lemon and herbs for a beautifully crisp exterior and melt-in-the-mouth flavor.</p>
+        <div class="flex items-center text-sm" style="color: #ff6b6b;"><span class="mr-2">ð</span> <span>Premium Selection</span>
+        </div>
+       </div>
+      </div>
+      <div class="menu-item menu-card rounded-2xl overflow-hidden hidden" data-category="seafood" style="background-color: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+       <div class="dish-image h-56" style="background-color: #f3f4f6;"><img src="file:///C:/Users/Shivam/Desktop/canva%20restaurant%20website%204/restaurent%20website%20image/Crispy%20Fish%20Fry%20image.jpg" alt="Scallop Risotto" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð¦</div><div style=\'font-size: 14px;\'>Image placeholder</div></div>';">
+       </div>
+       <div class="p-6">
+        <div class="flex justify-between items-start mb-3">
+         <h3 class="text-2xl font-bold" style="color: #1f2937;">Fish & Chips</h3><span class="price-badge">â¹589</span>
+        </div>
+        <p class="text-sm mb-4" style="color: #6b7280;">Crispy batter-fried fish served with golden fries, delivering a perfect balance of crunch, flakiness, and classic comfort.</p>
+        <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold" style="background-color: #fef3c7; color: #92400e;">
+         Guest Favorite
+        </div>
+       </div>
+      </div>
+      <div class="menu-item menu-card rounded-2xl overflow-hidden hidden" data-category="seafood" style="background-color: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+       <div class="dish-image h-56" style="background-color: #f3f4f6;"><img src="file:///C:/Users/Shivam/Desktop/canva%20restaurant%20website%204/restaurent%20website%20image/shushi%20image.webp" alt="Grilled Tuna" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð</div><div style=\'font-size: 14px;\'>Image placeholder</div></div>';">
+       </div>
+       <div class="p-6">
+        <div class="flex justify-between items-start mb-3">
+         <h3 class="text-2xl font-bold" style="color: #1f2937;">Sushi (Tuna/Salmon)</h3><span class="price-badge">â¹560</span>
+        </div>
+        <p class="text-sm mb-4" style="color: #6b7280;">Delicate rolls of seasoned rice paired with fresh seafood and crisp vegetables, wrapped in nori and served with soy sauce, pickled ginger, and wasabi for a clean, elegant flavor experience.</p>
+        <div class="flex items-center text-sm" style="color: #ff6b6b;"><span class="mr-2">â­â­â­â­â­</span> <span>Sushi Grade</span>
+        </div>
+       </div>
+      </div>
+      <div class="menu-item menu-card rounded-2xl overflow-hidden hidden" data-category="seafood" style="background-color: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+       <div class="dish-image h-56" style="background-color: #f3f4f6;"><img src="file:///C:/Users/Shivam/Desktop/canva%20restaurant%20website%204/restaurent%20website%20image/seafood%20ramen%20image.webp" alt="Seafood Paella" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð¥</div><div style=\'font-size: 14px;\'>Image placeholder</div></div>';">
+       </div>
+       <div class="p-6">
+        <div class="flex justify-between items-start mb-3">
+         <h3 class="text-2xl font-bold" style="color: #1f2937;">Seafood Ramen</h3><span class="price-badge">â¹600</span>
+        </div>
+        <p class="text-sm mb-4" style="color: #6b7280;">A flavorful broth enriched with fresh seafood and noodles, offering deep oceanic umami and comforting warmth.</p>
+        <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold" style="background-color: #fef3c7; color: #92400e;">
+         Spanish Classic
+        </div>
+       </div>
+      </div>
+      <div class="menu-item menu-card rounded-2xl overflow-hidden hidden" data-category="seafood" style="background-color: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+       <div class="dish-image h-56" style="background-color: #f3f4f6;"><img src="file:///C:/Users/Shivam/Desktop/canva%20restaurant%20website%204/restaurent%20website%20image/Fish%20Tacos%20image.webp" alt="Sea Bass" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð </div><div style=\'font-size: 14px;\'>Image placeholder</div></div>';">
+       </div>
+       <div class="p-6">
+        <div class="flex justify-between items-start mb-3">
+         <h3 class="text-2xl font-bold" style="color: #1f2937;">Fish Tacos</h3><span class="price-badge">â¹499</span>
+        </div>
+        <p class="text-sm mb-4" style="color: #6b7280;">Soft tortillas filled with seasoned fish, fresh slaw, and zesty sauces, creating a vibrant, refreshing coastal bite.</p>
+        <div class="flex items-center text-sm" style="color: #ff6b6b;"><span class="mr-2">ð</span> <span>Mediterranean</span>
+        </div>
+       </div>
+      </div>
+      <div class="menu-item menu-card rounded-2xl overflow-hidden hidden" data-category="seafood" style="background-color: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+       <div class="dish-image h-56" style="background-color: #f3f4f6;"><img src="file:///C:/Users/Shivam/Desktop/canva%20restaurant%20website%204/restaurent%20website%20image/Crab%20Cake%20image.webp" alt="Crab Cakes" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð¦</div><div style=\'font-size: 14px;\'>Image placeholder</div></div>';">
+       </div>
+       <div class="p-6">
+        <div class="flex justify-between items-start mb-3">
+         <h3 class="text-2xl font-bold" style="color: #1f2937;">Crab Cakes</h3><span class="price-badge">â¹529</span>
+        </div>
+        <p class="text-sm mb-4" style="color: #6b7280;">A golden, pan-seared cake of tender crab meat, offering sweet seafood richness with a crisp, delicate crust.</p>
+        <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold" style="background-color: #fef3c7; color: #92400e;">
+         Maryland Style
+        </div>
+       </div>
+      </div>
+      <div class="menu-item menu-card rounded-2xl overflow-hidden hidden" data-category="seafood" style="background-color: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+       <div class="dish-image h-56" style="background-color: #f3f4f6;"><img src="file:///C:/Users/Shivam/Desktop/canva%20restaurant%20website%204/restaurent%20website%20image/Crispy%20Fish%20Fry%20image.jpg" alt="Shrimp Scampi" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð¤</div><div style=\'font-size: 14px;\'>Image placeholder</div></div>';">
+       </div>
+       <div class="p-6">
+        <div class="flex justify-between items-start mb-3">
+         <h3 class="text-2xl font-bold" style="color: #1f2937;">Crispy Fish Fry</h3><span class="price-badge">â¹550</span>
+        </div>
+        <p class="text-sm mb-4" style="color: #6b7280;">Fresh fish marinated in spices and fried to perfection, delivering a crunchy exterior and juicy, flavorful inside.</p>
+        <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold" style="background-color: #fef3c7; color: #92400e;">
+         Italian Style
+        </div>
+       </div>
+      </div><!-- Desserts -->
+      <div class="menu-item menu-card rounded-2xl overflow-hidden hidden" data-category="desserts" style="background-color: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+       <div class="dish-image h-56" style="background-color: #f3f4f6;"><img src="file:///C:/Users/Shivam/Desktop/canva%20restaurant%20website%204/restaurent%20website%20image/Homemade-Basundi-image.webp" alt="CrÃ¨me BrÃ»lÃ©e" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð®</div><div style=\'font-size: 14px;\'>Image placeholder</div></div>';">
+       </div>
+       <div class="p-6">
+        <div class="flex justify-between items-start mb-3">
+         <h3 class="text-2xl font-bold" style="color: #1f2937;">Basundi</h3><span class="price-badge">â¹170</span>
+        </div>
+        <p class="text-sm mb-4" style="color: #6b7280;">A rich and creamy Maharashtrian dessert made by slowly simmering milk until thick and fragrant, sweetened and garnished with cardamom, saffron, and chopped nuts for a luxurious finish.</p>
+        <div class="flex items-center text-sm" style="color: #ff6b6b;"><span class="mr-2">â­â­â­â­â­</span> <span>Best Seller</span>
+        </div>
+       </div>
+      </div>
+      <div class="menu-item menu-card rounded-2xl overflow-hidden hidden" data-category="desserts" style="background-color: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+       <div class="dish-image h-56" style="background-color: #f3f4f6;"><img src="file:///C:/Users/Shivam/Desktop/canva%20restaurant%20website%204/restaurent%20website%20image/lava%20cake%20image.jpg" alt="Lava Cake" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð«</div><div style=\'font-size: 14px;\'>Image placeholder</div></div>';">
+       </div>
+       <div class="p-6">
+        <div class="flex justify-between items-start mb-3">
+         <h3 class="text-2xl font-bold" style="color: #1f2937;">Lava Cake</h3><span class="price-badge">â¹189</span>
+        </div>
+        <p class="text-sm mb-4" style="color: #6b7280;">Decadent dark chocolate cake with molten center, vanilla bean ice cream, and raspberry coulis</p>
+        <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold" style="background-color: #fce7f3; color: #9f1239;">
+         Indulgent
+        </div>
+       </div>
+      </div>
+      <div class="menu-item menu-card rounded-2xl overflow-hidden hidden" data-category="desserts" style="background-color: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+       <div class="dish-image h-56" style="background-color: #f3f4f6;"><img src="file:///C:/Users/Shivam/Desktop/canva%20restaurant%20website%204/restaurent%20website%20image/Gulab-Jamun%20image.jpg" alt="Tiramisu" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð°</div><div style=\'font-size: 14px;\'>Image placeholder</div></div>';">
+       </div>
+       <div class="p-6">
+        <div class="flex justify-between items-start mb-3">
+         <h3 class="text-2xl font-bold" style="color: #1f2937;">Gulab Jamun</h3><span class="price-badge">â¹170</span>
+        </div>
+        <p class="text-sm mb-4" style="color: #6b7280;">Soft, melt-in-the-mouth milk dumplings fried to a golden brown and soaked in warm cardamom-infused sugar syrup, delivering a classic Indian sweetness in every bite.</p>
+        <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold" style="background-color: #fef3c7; color: #92400e;">
+         Traditional Indian
+        </div>
+       </div>
+      </div>
+      <div class="menu-item menu-card rounded-2xl overflow-hidden hidden" data-category="desserts" style="background-color: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+       <div class="dish-image h-56" style="background-color: #f3f4f6;"><img src="file:///C:/Users/Shivam/Desktop/canva%20restaurant%20website%204/restaurent%20website%20image/Cheesecake%20image.webp" alt="Cheesecake" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð°</div><div style=\'font-size: 14px;\'>Image placeholder</div></div>';">
+       </div>
+       <div class="p-6">
+        <div class="flex justify-between items-start mb-3">
+         <h3 class="text-2xl font-bold" style="color: #1f2937;">Cheesecake</h3><span class="price-badge">â¹220</span>
+        </div>
+        <p class="text-sm mb-4" style="color: #6b7280;">A smooth and creamy dessert with a buttery crust, offering rich sweetness and a melt-in-the-mouth finish.</p>
+        <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold" style="background-color: #fef3c7; color: #92400e;">
+         Classic
+        </div>
+       </div>
+      </div>
+      <div class="menu-item menu-card rounded-2xl overflow-hidden hidden" data-category="desserts" style="background-color: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+       <div class="dish-image h-56" style="background-color: #f3f4f6;"><img src="file:///C:/Users/Shivam/Desktop/canva%20restaurant%20website%204/restaurent%20website%20image/Chocolate%20Brownie%20images.avif" alt="Panna Cotta" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð®</div><div style=\'font-size: 14px;\'>Image placeholder</div></div>';">
+       </div>
+       <div class="p-6">
+        <div class="flex justify-between items-start mb-3">
+         <h3 class="text-2xl font-bold" style="color: #1f2937;">Chocolate Brownie</h3><span class="price-badge">â¹239</span>
+        </div>
+        <p class="text-sm mb-4" style="color: #6b7280;">A dense, fudgy chocolate indulgence with deep cocoa notes, baked to deliver a warm, rich, and satisfying treat.</p>
+        <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold" style="background-color: #fce7f3; color: #9f1239;">
+         Dark Chocolate
+        </div>
+       </div>
+      </div>
+      <div class="menu-item menu-card rounded-2xl overflow-hidden hidden" data-category="desserts" style="background-color: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+       <div class="dish-image h-56" style="background-color: #f3f4f6;"><img src="file:///C:/Users/Shivam/Desktop/canva%20restaurant%20website%204/restaurent%20website%20image/Donuts%20image.webp" alt="Apple Tart" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð¥§</div><div style=\'font-size: 14px;\'>Image placeholder</div></div>';">
+       </div>
+       <div class="p-6">
+        <div class="flex justify-between items-start mb-3">
+         <h3 class="text-2xl font-bold" style="color: #1f2937;">Donuts</h3><span class="price-badge">â¹230</span>
+        </div>
+        <p class="text-sm mb-4" style="color: #6b7280;">Soft, airy rings of dough glazed or sugared, offering a sweet, comforting bite with every piece.</p>
+        <div class="flex items-center text-sm" style="color: #ff6b6b;"><span class="mr-2">â­â­â­â­â­</span> <span>Seasonal Favorite</span>
+        </div>
+       </div>
+      </div>
+      <div class="menu-item menu-card rounded-2xl overflow-hidden hidden" data-category="desserts" style="background-color: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+       <div class="dish-image h-56" style="background-color: #f3f4f6;"><img src="file:///C:/Users/Shivam/Desktop/canva%20restaurant%20website%204/restaurent%20website%20image/Ice%20Cream%20Sundae%20image.jpg" alt="Gelato Trio" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð¨</div><div style=\'font-size: 14px;\'>Image placeholder</div></div>';">
+       </div>
+       <div class="p-6">
+        <div class="flex justify-between items-start mb-3">
+         <h3 class="text-2xl font-bold" style="color: #1f2937;">Ice Cream Sundae</h3><span class="price-badge">â¹280</span>
+        </div>
+        <p class="text-sm mb-4" style="color: #6b7280;">Layers of ice cream, toppings, and sauces creating a delightful blend of creamy, sweet, and indulgent flavors.</p>
+        <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold" style="background-color: #fef3c7; color: #92400e;">
+         House Made
+        </div>
+       </div>
+      </div>
+      <div class="menu-item menu-card rounded-2xl overflow-hidden hidden" data-category="desserts" style="background-color: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+       <div class="dish-image h-56" style="background-color: #f3f4f6;"><img src="file:///C:/Users/Shivam/Desktop/canva%20restaurant%20website%204/restaurent%20website%20image/Chocolate%20Souffl%C3%A9%20image.webp" alt="Chocolate SoufflÃ©" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð«</div><div style=\'font-size: 14px;\'>Image placeholder</div></div>';">
+       </div>
+       <div class="p-6">
+        <div class="flex justify-between items-start mb-3">
+         <h3 class="text-2xl font-bold" style="color: #1f2937;">Chocolate SoufflÃ©</h3><span class="price-badge">â¹300</span>
+        </div>
+        <p class="text-sm mb-4" style="color: #6b7280;">Warm chocolate soufflÃ© with powdered sugar and crÃ¨me anglaise (Allow 15 minutes)</p>
+        <div class="flex items-center text-sm" style="color: #ff6b6b;"><span class="mr-2">ð</span> <span>Made to Order</span>
+        </div>
+       </div>
+      </div><!-- Drinks -->
+      <div class="menu-item menu-card rounded-2xl overflow-hidden hidden" data-category="drinks" style="background-color: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+       <div class="dish-image h-56" style="background-color: #f3f4f6;"><img src="file:///D:/canva%20restaurant%20website%204/restaurent%20website%20image/whisky%20images.webp" alt="Premium Wines" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð·</div><div style=\'font-size: 14px;\'>Image placeholder</div></div>';">
+       </div>
+       <div class="p-6">
+        <div class="flex justify-between items-start mb-3">
+         <h3 class="text-2xl font-bold" style="color: #1f2937;">Premium Wines</h3><span class="price-badge">â¹2,500 - â¹15,000</span>
+        </div>
+        <p class="text-sm mb-4" style="color: #6b7280;">Carefully curated selection of red, white, rosÃ©, and sparkling wines from renowned vineyards worldwide</p>
+        <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold" style="background-color: #fef3c7; color: #92400e;">
+         Sommelier Selected
+        </div>
+       </div>
+      </div>
+      <div class="menu-item menu-card rounded-2xl overflow-hidden hidden" data-category="drinks" style="background-color: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+       <div class="dish-image h-56" style="background-color: #f3f4f6;"><img src="file:///D:/canva%20restaurant%20website%204/restaurent%20website%20image/Imperial%20Blue%20Whisky%20image.avif" alt="Craft Cocktails" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð¸</div><div style=\'font-size: 14px;\'>Image placeholder</div></div>';">
+       </div>
+       <div class="p-6">
+        <div class="flex justify-between items-start mb-3">
+         <h3 class="text-2xl font-bold" style="color: #1f2937;">Imperial Blue Whisky</h3><span class="price-badge">â¹1,500</span>
+        </div>
+        <p class="text-sm mb-4" style="color: #6b7280;">A smooth and well-balanced Indian whisky crafted from a fine blend of imported Scotch malts and select Indian grain spirits, offering warm notes of oak, caramel, and gentle spice for a refined, easy-drinking experience.</p>
+        <div class="flex items-center text-sm" style="color: #ff6b6b;"><span class="mr-2">ð¹</span> <span>chef's choice</span>
+        </div>
+       </div>
+      </div>
+      <div class="menu-item menu-card rounded-2xl overflow-hidden hidden" data-category="drinks" style="background-color: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+       <div class="dish-image h-56" style="background-color: #f3f4f6;"><img src="file:///D:/canva%20restaurant%20website%204/restaurent%20website%20image/Specialty%20Coffee%20image.webp" alt="Specialty Coffee" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>â</div><div style=\'font-size: 14px;\'>Image placeholder</div></div>';">
+       </div>
+       <div class="p-6">
+        <div class="flex justify-between items-start mb-3">
+         <h3 class="text-2xl font-bold" style="color: #1f2937;">Special Coffee</h3><span class="price-badge">â¹300</span>
+        </div>
+        <p class="text-sm mb-4" style="color: #6b7280;">Single-origin artisan coffee, espresso-based drinks, and gourmet tea selection prepared by expert baristas</p>
+        <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold" style="background-color: #dcfce7; color: #166534;">
+         Fair Trade
+        </div>
+       </div>
+      </div>
+      <div class="menu-item menu-card rounded-2xl overflow-hidden hidden" data-category="drinks" style="background-color: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+       <div class="dish-image h-56" style="background-color: #f3f4f6;"><img src="file:///D:/canva%20restaurant%20website%204/restaurent%20website%20image/Fresh%20Juices%20image.jpg" alt="Fresh Juices" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð</div><div style=\'font-size: 14px;\'>Image placeholder</div></div>';">
+       </div>
+       <div class="p-6">
+        <div class="flex justify-between items-start mb-3">
+         <h3 class="text-2xl font-bold" style="color: #1f2937;">Fresh Juices</h3><span class="price-badge">â¹499</span>
+        </div>
+        <p class="text-sm mb-4" style="color: #6b7280;">Freshly squeezed orange, grapefruit, apple, or seasonal fruit juice made to order daily</p>
+        <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold" style="background-color: #dcfce7; color: #166534;">
+         100% Fresh
+        </div>
+       </div>
+      </div>
+      <div class="menu-item menu-card rounded-2xl overflow-hidden hidden" data-category="drinks" style="background-color: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+       <div class="dish-image h-56" style="background-color: #f3f4f6;"><img src="file:///D:/canva%20restaurant%20website%204/restaurent%20website%20image/champagne-bottles%20images.webp" alt="Champagne" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð¥</div><div style=\'font-size: 14px;\'>Image placeholder</div></div>';">
+       </div>
+       <div class="p-6">
+        <div class="flex justify-between items-start mb-3">
+         <h3 class="text-2xl font-bold" style="color: #1f2937;">Champagne</h3><span class="price-badge">â¹800</span>
+        </div>
+        <p class="text-sm mb-4" style="color: #6b7280;">Premium champagne and sparkling wine selection from France's finest houses and vineyards</p>
+        <div class="flex items-center text-sm" style="color: #ff6b6b;"><span class="mr-2">ð</span> <span>Luxury Selection</span>
+        </div>
+       </div>
+      </div>
+      <div class="menu-item menu-card rounded-2xl overflow-hidden hidden" data-category="drinks" style="background-color: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+       <div class="dish-image h-56" style="background-color: #f3f4f6;"><img src="file:///D:/canva%20restaurant%20website%204/restaurent%20website%20image/royal%20stagr%20wisky%20image(2).jpg" alt="Mocktails" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð¹</div><div style=\'font-size: 14px;\'>Image placeholder</div></div>';">
+       </div>
+       <div class="p-6">
+        <div class="flex justify-between items-start mb-3">
+         <h3 class="text-2xl font-bold" style="color: #1f2937;">Royal Stge Wisky</h3><span class="price-badge">â¹1,650 - â¹2,800</span>
+        </div>
+        <p class="text-sm mb-4" style="color: #6b7280;">A smooth and balanced whisky crafted from a select blend of premium Indian grain spirits and imported malts, offering warm notes of oak and spice with an easy finish.</p>
+        <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold" style="background-color: #fef3c7; color: #92400e;">
+         Alcoholic
+        </div>
+       </div>
+      </div>
+      <div class="menu-item menu-card rounded-2xl overflow-hidden hidden" data-category="drinks" style="background-color: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+       <div class="dish-image h-56" style="background-color: #f3f4f6;"><img src="file:///D:/canva%20restaurant%20website%204/restaurent%20website%20image/kingfisher%20beer%20image%20(2).jpg" alt="Craft Beer" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ðº</div><div style=\'font-size: 14px;\'>Image placeholder</div></div>';">
+       </div>
+       <div class="p-6">
+        <div class="flex justify-between items-start mb-3">
+         <h3 class="text-2xl font-bold" style="color: #1f2937;">kingfisher Beer</h3><span class="price-badge">â¹350</span>
+        </div>
+        <p class="text-sm mb-4" style="color: #6b7280;">A crisp and refreshing lager with gentle malt sweetness and a clean, smooth finish, perfect for easy drinking.</p>
+        <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold" style="background-color: #fef3c7; color: #92400e;">
+         Beer
+        </div>
+       </div>
+      </div>
+      <div class="menu-item menu-card rounded-2xl overflow-hidden hidden" data-category="drinks" style="background-color: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+       <div class="dish-image h-56" style="background-color: #f3f4f6;"><img src="file:///D:/canva%20restaurant%20website%204/restaurent%20website%20image/redbull%20image.webp" alt="Herbal Tea" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ðµ</div><div style=\'font-size: 14px;\'>Image placeholder</div></div>';">
+       </div>
+       <div class="p-6">
+        <div class="flex justify-between items-start mb-3">
+         <h3 class="text-2xl font-bold" style="color: #1f2937;">Red-Bull</h3><span class="price-badge">â¹150</span>
+        </div>
+        <p class="text-sm mb-4" style="color: #6b7280;">An energizing beverage with a bold, fizzy profile designed to refresh and uplift with every sip.</p>
+        <div class="inline-block px-3 py-1 rounded-full text-xs font-semibold" style="background-color: #dcfce7; color: #166534;">
+         Energy Drink
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section>
+  </div><!-- About Page -->
+  <div id="about-page" class="page">
+   <section class="py-20" style="background-color: #ffffff; width: 100%; min-height: 100%;">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+     <div class="text-center mb-16">
+      <h2 class="text-5xl font-bold mb-4 section-title" style="color: #1f2937;" id="about-title">Our Culinary Journey</h2>
+      <p class="text-xl max-w-3xl mx-auto" style="color: #6b7280;" id="about-description">For over 25 years, FOODPOINT has been creating unforgettable dining experiences that blend innovation with tradition, served with passion and excellence</p>
+     </div>
+     <div class="grid md:grid-cols-2 gap-16 items-center mb-20">
+      <div>
+       <div class="rounded-3xl overflow-hidden shadow-2xl" style="background-color: #f3f4f6;">
+        <div class="h-96"><img src="/home/aiktc/Downloads/restaurent website image/chef siddharth image.png" alt="Restaurant Interior" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.style.background='linear-gradient(135deg, #ff6b6b 0%, #ffc371 100%)'; this.parentElement.innerHTML='<div style=\'font-size: 128px;\'>ð¨âð³</div>';">
+        </div>
+       </div>
+      </div>
+      <div>
+       <h3 class="text-3xl font-bold mb-6" style="color: #1f2937;">A Legacy of Excellence</h3>
+       <p class="text-lg mb-6" style="color: #6b7280;">Founded in 2022 by renowned Chef Shivam Yadav,Chef Anup Kumar,Chef Suraj Yadav,Chef Sahil Patil,Chef Siddharth Gali, FOODPOINT has become a cornerstone of fine dining, earning prestigious accolades including a Michelin star and numerous culinary awards.</p>
+       <p class="text-lg mb-6" style="color: #6b7280;">Our commitment to sourcing the finest ingredients, supporting local producers, and innovating while respecting tradition has created a loyal following of food enthusiasts from around the world.</p>
+       <div class="grid grid-cols-2 gap-6 mt-8">
+        <div class="p-6 rounded-2xl" style="background-color: #fafbfc;">
+         <div class="text-4xl mb-3">
+          ð
+         </div>
+         <h4 class="font-bold mb-2" style="color: #1f2937;">Award Winning</h4>
+         <p class="text-sm" style="color: #6b7280;">Michelin Star &amp; 50+ culinary honors</p>
+        </div>
+        <div class="p-6 rounded-2xl" style="background-color: #fafbfc;">
+         <div class="text-4xl mb-3">
+          ð±
+         </div>
+         <h4 class="font-bold mb-2" style="color: #1f2937;">Sustainable</h4>
+         <p class="text-sm" style="color: #6b7280;">100% locally sourced ingredients</p>
+        </div>
+       </div>
+      </div>
+     </div><!-- Team Section -->
+     <div class="text-center mb-12">
+      <h3 class="text-4xl font-bold mb-4 section-title" style="color: #1f2937;">Meet Our Master Chefs</h3>
+      <p class="text-lg" style="color: #6b7280;">The talented artisans behind every dish</p>
+     </div>
+     <div class="grid md:grid-cols-3 lg:grid-cols-5 gap-8">
+      <div class="text-center p-8 rounded-2xl transition-all hover:shadow-xl" style="background-color: #fafbfc;">
+       <div class="w-32 h-32 mx-auto mb-6 rounded-full overflow-hidden" style="background-color: #e5e7eb;"><img src="/home/aiktc/Downloads/restaurent website image/Gemini_Generated_Image_lgfderlgfderlgfd(2).png" alt="shivam" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.style.background='linear-gradient(135deg, #ff6b6b 0%, #ffc371 100%)'; this.parentElement.innerHTML='<div style=\'font-size: 64px;\'>ð¨âð³</div>';">
+       </div>
+       <h4 class="text-2xl font-bold mb-2" style="color: #1f2937;">Shivam Yadav</h4>
+       <p class="font-semibold mb-3" style="color: #ff6b6b;">Executive Chef</p>
+       <p class="text-sm" style="color: #6b7280;">Michelin-trained with 30 years of culinary mastery in French haute cuisine and modern gastronomy</p>
+      </div>
+      <div class="text-center p-8 rounded-2xl transition-all hover:shadow-xl" style="background-color: #fafbfc;">
+       <div class="w-32 h-32 mx-auto mb-6 rounded-full overflow-hidden" style="background-color: #e5e7eb;"><img src="/home/aiktc/Downloads/restaurent website image/chef siddharth image.png" alt="siddharth" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.style.background='linear-gradient(135deg, #ffc371 0%, #ff6b6b 100%)'; this.parentElement.innerHTML='<div style=\'font-size: 64px;\'>ð©âð³</div>';">
+       </div>
+       <h4 class="text-2xl font-bold mb-2" style="color: #1f2937;">Siddharth Gali</h4>
+       <p class="font-semibold mb-3" style="color: #ff6b6b;">Pastry Chef</p>
+       <p class="text-sm" style="color: #6b7280;">Award-winning pastry artist specializing in French and Italian desserts with creative presentations</p>
+      </div>
+      <div class="text-center p-8 rounded-2xl transition-all hover:shadow-xl" style="background-color: #fafbfc;">
+       <div class="w-32 h-32 mx-auto mb-6 rounded-full overflow-hidden" style="background-color: #e5e7eb;"><img src="/home/aiktc/Downloads/restaurent website image/anup chef image.png" alt="anup kumar" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.style.background='linear-gradient(135deg, #ff6b6b 0%, #ffc371 100%)'; this.parentElement.innerHTML='<div style=\'font-size: 64px;\'>ð¨âð³</div>';">
+       </div>
+       <h4 class="text-2xl font-bold mb-2" style="color: #1f2937;">Anup Kumar</h4>
+       <p class="font-semibold mb-3" style="color: #ff6b6b;">Vegetarian dish Chef</p>
+       <p class="text-sm" style="color: #6b7280;">Indian culinary expert bringing authentic Mediterranean flavors and innovative techniques</p>
+      </div>
+      <div class="text-center p-8 rounded-2xl transition-all hover:shadow-xl" style="background-color: #fafbfc;">
+       <div class="w-32 h-32 mx-auto mb-6 rounded-full overflow-hidden" style="background-color: #e5e7eb;"><img src="/home/aiktc/Downloads/restaurent website image/Gemini_Generated_Image_sahil.png" alt="sahil" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.style.background='linear-gradient(135deg, #ffc371 0%, #ff6b6b 100%)'; this.parentElement.innerHTML='<div style=\'font-size: 64px;\'>ð¨âð³</div>';">
+       </div>
+       <h4 class="text-2xl font-bold mb-2" style="color: #1f2937;">Sahil Patil</h4>
+       <p class="font-semibold mb-3" style="color: #ff6b6b;">Sushi Master</p>
+       <p class="text-sm" style="color: #6b7280;">Japanese culinary expert with expertise in traditional sushi preparation and Asian fusion cuisine</p>
+      </div>
+      <div class="text-center p-8 rounded-2xl transition-all hover:shadow-xl" style="background-color: #fafbfc;">
+       <div class="w-32 h-32 mx-auto mb-6 rounded-full overflow-hidden" style="background-color: #e5e7eb;"><img src="/home/aiktc/Downloads/restaurent website image/suraj chef.png" alt="suraj" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.style.background='linear-gradient(135deg, #ff6b6b 0%, #ffc371 100%)'; this.parentElement.innerHTML='<div style=\'font-size: 64px;\'>ð©âð³</div>';">
+       </div>
+       <h4 class="text-2xl font-bold mb-2" style="color: #1f2937;">Suraj Yadav</h4>
+       <p class="font-semibold mb-3" style="color: #ff6b6b;">Sauce Chef</p>
+       <p class="text-sm" style="color: #6b7280;">Specialist in classic French sauces and contemporary flavor combinations with artistic plating</p>
+      </div>
+     </div>
+    </div>
+   </section>
+  </div><!-- Gallery Page -->
+  <div id="gallery-page" class="page">
+   <section class="py-20" style="background-color: #fafbfc; width: 100%; min-height: 100%;">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+     <div class="text-center mb-16">
+      <h2 class="text-5xl font-bold mb-4 section-title" style="color: #1f2937;">Visual Feast</h2>
+      <p class="text-xl" style="color: #6b7280;">A glimpse into our culinary artistry</p>
+     </div>
+     <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+      <div class="rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all" style="height: 250px; background-color: #f3f4f6;"><img src="file:///C:/Users/Shivam/Desktop/canva%20restaurant%20website%204/restaurent%20website%20image/paneer%20butter%20masala%20image.JPG" alt="Restaurant Gallery Image 1" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð¼ï¸</div><div style=\'font-size: 14px;\'>Image 1</div></div>';">
+      </div>
+      <div class="rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all" style="height: 250px; background-color: #f3f4f6;"><img src="file:///C:/Users/Shivam/Desktop/canva%20restaurant%20website%204/restaurent%20website%20image/tandoori-paneer-tikka%20image.jpg" alt="Restaurant Gallery Image 2" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð¼ï¸</div><div style=\'font-size: 14px;\'>Image 2</div></div>';">
+      </div>
+      <div class="rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all" style="height: 250px; background-color: #f3f4f6;"><img src="file:///C:/Users/Shivam/Desktop/canva%20restaurant%20website%204/restaurent%20website%20image/Chicken-Biryani%20image.jpg" alt="Restaurant Gallery Image 3" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð¼ï¸</div><div style=\'font-size: 14px;\'>Image 3</div></div>';">
+      </div>
+      <div class="rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all" style="height: 250px; background-color: #f3f4f6;"><img src="file:///C:/Users/Shivam/Desktop/canva%20restaurant%20website%204/restaurent%20website%20image/Caprese%20Salad%20image.jpg" alt="Restaurant Gallery Image 4" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð¼ï¸</div><div style=\'font-size: 14px;\'>Image 4</div></div>';">
+      </div>
+      <div class="rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all" style="height: 250px; background-color: #f3f4f6;"><img src="file:///C:/Users/Shivam/Desktop/canva%20restaurant%20website%204/restaurent%20website%20image/deep%20fried%20camemert%20image.jpg" alt="Restaurant Gallery Image 5" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð¼ï¸</div><div style=\'font-size: 14px;\'>Image 5</div></div>';">
+      </div>
+      <div class="rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all" style="height: 250px; background-color: #f3f4f6;"><img src="file:///C:/Users/Shivam/Desktop/canva%20restaurant%20website%204/restaurent%20website%20image/chole-bhature%20image.webp" alt="Restaurant Gallery Image 6" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð¼ï¸</div><div style=\'font-size: 14px;\'>Image 6</div></div>';">
+      </div>
+      <div class="rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all" style="height: 250px; background-color: #f3f4f6;"><img src="file:///C:/Users/Shivam/Desktop/canva%20restaurant%20website%204/restaurent%20website%20image/Cheesy-Garlic-Bread-image.jpeg" alt="Restaurant Gallery Image 7" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð¼ï¸</div><div style=\'font-size: 14px;\'>Image 7</div></div>';">
+      </div>
+      <div class="rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all" style="height: 250px; background-color: #f3f4f6;"><img src="file:///C:/Users/Shivam/Desktop/canva%20restaurant%20website%204/restaurent%20website%20image/Ramen%20Bowl%20image.avif" alt="Restaurant Gallery Image 8" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð¼ï¸</div><div style=\'font-size: 14px;\'>Image 8</div></div>';">
+      </div>
+      <div class="rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all" style="height: 250px; background-color: #f3f4f6;"><img src="file:///C:/Users/Shivam/Desktop/canva%20restaurant%20website%204/restaurent%20website%20image/veg%20hakka%20noodels.jpg" alt="Restaurant Gallery Image 9" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð¼ï¸</div><div style=\'font-size: 14px;\'>Image 9</div></div>';">
+      </div>
+      <div class="rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all" style="height: 250px; background-color: #f3f4f6;"><img src="file:///C:/Users/Shivam/Desktop/canva%20restaurant%20website%204/restaurent%20website%20image/idlli%20image.jpg" alt="Restaurant Gallery Image 10" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð¼ï¸</div><div style=\'font-size: 14px;\'>Image 10</div></div>';">
+      </div>
+      <div class="rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all" style="height: 250px; background-color: #f3f4f6;"><img src="file:///C:/Users/Shivam/Desktop/canva%20restaurant%20website%204/restaurent%20website%20image/spring-rolls%20images.jpg" alt="Restaurant Gallery Image 11" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð¼ï¸</div><div style=\'font-size: 14px;\'>Image 11</div></div>';">
+      </div>
+      <div class="rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all" style="height: 250px; background-color: #f3f4f6;"><img src="file:///C:/Users/Shivam/Desktop/canva%20restaurant%20website%204/restaurent%20website%20image/shushi%20image.webp" alt="Restaurant Gallery Image 12" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð¼ï¸</div><div style=\'font-size: 14px;\'>Image 12</div></div>';">
+      </div>
+      <div class="rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all" style="height: 250px; background-color: #f3f4f6;"><img src="file:///C:/Users/Shivam/Desktop/canva%20restaurant%20website%204/restaurent%20website%20image/Crispy%20Fish%20Fry%20image.jpg" alt="Restaurant Gallery Image 13" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð¼ï¸</div><div style=\'font-size: 14px;\'>Image 13</div></div>';">
+      </div>
+      <div class="rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all" style="height: 250px; background-color: #f3f4f6;"><img src="file:///C:/Users/Shivam/Desktop/canva%20restaurant%20website%204/restaurent%20website%20image/Crab%20Cake%20image.webp" alt="Restaurant Gallery Image 14" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð¼ï¸</div><div style=\'font-size: 14px;\'>Image 14</div></div>';">
+      </div>
+      <div class="rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all" style="height: 250px; background-color: #f3f4f6;"><img src="file:///C:/Users/Shivam/Desktop/canva%20restaurant%20website%204/restaurent%20website%20image/Fish%20Tacos%20image.webp" alt="Restaurant Gallery Image 15" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð¼ï¸</div><div style=\'font-size: 14px;\'>Image 15</div></div>';">
+      </div>
+      <div class="rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all" style="height: 250px; background-color: #f3f4f6;"><img src="file:///C:/Users/Shivam/Desktop/canva%20restaurant%20website%204/restaurent%20website%20image/fish%20and%20chips%20image.jpeg" alt="Restaurant Gallery Image 16" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð¼ï¸</div><div style=\'font-size: 14px;\'>Image 16</div></div>';">
+      </div>
+      <div class="rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all" style="height: 250px; background-color: #f3f4f6;"><img src="file:///C:/Users/Shivam/Desktop/canva%20restaurant%20website%204/restaurent%20website%20image/Chocolate%20Brownie%20images.avif" alt="Restaurant Gallery Image 17" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð¼ï¸</div><div style=\'font-size: 14px;\'>Image 17</div></div>';">
+      </div>
+      <div class="rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all" style="height: 250px; background-color: #f3f4f6;"><img src="file:///C:/Users/Shivam/Desktop/canva%20restaurant%20website%204/restaurent%20website%20image/Donuts%20image.webp" alt="Restaurant Gallery Image 18" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð¼ï¸</div><div style=\'font-size: 14px;\'>Image 18</div></div>';">
+      </div>
+       <div class="rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all" style="height: 250px; background-color: #f3f4f6;"><img src="file:///C:/Users/Shivam/Desktop/canva%20restaurant%20website%204/restaurent%20website%20image/Ice%20Cream%20Sundae%20image.jpg" alt="Restaurant Gallery Image 1" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð¼ï¸</div><div style=\'font-size: 14px;\'>Image 1</div></div>';">
+      </div>
+       <div class="rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all" style="height: 250px; background-color: #f3f4f6;"><img src="file:///C:/Users/Shivam/Desktop/canva%20restaurant%20website%204/restaurent%20website%20image/Chocolate%20Souffl%C3%A9%20image.webp" alt="Restaurant Gallery Image 1" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð¼ï¸</div><div style=\'font-size: 14px;\'>Image 1</div></div>';">
+      </div>
+       <div class="rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all" style="height: 250px; background-color: #f3f4f6;"><img src="file:///C:/Users/Shivam/Desktop/canva%20restaurant%20website%204/restaurent%20website%20image/lava%20cake%20image.jpg" alt="Restaurant Gallery Image 1" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð¼ï¸</div><div style=\'font-size: 14px;\'>Image 1</div></div>';">
+      </div>
+       <div class="rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all" style="height: 250px; background-color: #f3f4f6;"><img src="file:///C:/Users/Shivam/Desktop/canva%20restaurant%20website%204/restaurent%20website%20image/Homemade-Basundi-image.webp" alt="Restaurant Gallery Image 1" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð¼ï¸</div><div style=\'font-size: 14px;\'>Image 1</div></div>';">
+      </div>
+       <div class="rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all" style="height: 250px; background-color: #f3f4f6;"><img src="file:///C:/Users/Shivam/Desktop/canva%20restaurant%20website%204/restaurent%20website%20image/wine%202%20image.jpg" alt="Restaurant Gallery Image 1" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð¼ï¸</div><div style=\'font-size: 14px;\'>Image 1</div></div>';">
+      </div>
+       <div class="rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all" style="height: 250px; background-color: #f3f4f6;"><img src="file:///C:/Users/Shivam/Desktop/canva%20restaurant%20website%204/restaurent%20website%20image/wine%201%20image.jpg" alt="Restaurant Gallery Image 1" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð¼ï¸</div><div style=\'font-size: 14px;\'>Image 1</div></div>';">
+      </div>
+      <div class="rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all" style="height: 250px; background-color: #f3f4f6;"><img src="file:///C:/Users/Shivam/Desktop/canva%20restaurant%20website%204/restaurent%20website%20image/whisky%20images.webp" alt="Restaurant Gallery Image 1" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð¼ï¸</div><div style=\'font-size: 14px;\'>Image 1</div></div>';">
+      </div>
+       <div class="rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all" style="height: 250px; background-color: #f3f4f6;"><img src="file:///C:/Users/Shivam/Desktop/canva%20restaurant%20website%204/restaurent%20website%20image/wine%203%20image.webp" alt="Restaurant Gallery Image 1" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð¼ï¸</div><div style=\'font-size: 14px;\'>Image 1</div></div>';">
+      </div>
+       <div class="rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all" style="height: 250px; background-color: #f3f4f6;"><img src="file:///C:/Users/Shivam/Desktop/canva%20restaurant%20website%204/restaurent%20website%20image/wine%204%20image.jpg" alt="Restaurant Gallery Image 1" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð¼ï¸</div><div style=\'font-size: 14px;\'>Image 1</div></div>';">
+      </div>
+       <div class="rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all" style="height: 250px; background-color: #f3f4f6;"><img src="file:///C:/Users/Shivam/Desktop/canva%20restaurant%20website%204/restaurent%20website%20image/redbull%20image.webp" alt="Restaurant Gallery Image 1" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.innerHTML='<div style=\'text-align: center; color: #9ca3af;\'><div style=\'font-size: 48px; margin-bottom: 8px;\'>ð¼ï¸</div><div style=\'font-size: 14px;\'>Image 1</div></div>';">
+      </div>
+     </div>
+    </div>
+   </section>
+  </div><!-- Testimonials Page -->
+  <div id="testimonials-page" class="page">
+   <section class="py-20" style="background-color: #ffffff; width: 100%; min-height: 100%;">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+     <div class="text-center mb-16">
+      <h2 class="text-5xl font-bold mb-4 section-title" style="color: #1f2937;">Guest Reviews</h2>
+      <p class="text-xl" style="color: #6b7280;">What our guests are saying</p>
+     </div>
+     <div class="grid md:grid-cols-3 gap-8">
+      <div class="testimonial-card p-8 rounded-2xl">
+       <div class="flex items-center mb-4">
+        <div class="w-16 h-16 rounded-full flex items-center justify-center text-3xl mr-4" style="background: linear-gradient(135deg, #ff6b6b 0%, #ffc371 100%);">
+         ð¤
+        </div>
+        <div>
+         <h4 class="font-bold" style="color: #1f2937;">Sarah Johnson</h4>
+         <div class="text-sm" style="color: #ff6b6b;">
+          â­â­â­â­â­
+         </div>
+        </div>
+       </div>
+       <p style="color: #6b7280;">"Absolutely exceptional! The filet mignon was cooked to perfection and the service was impeccable. This is hands down the best fine dining experience in the city."</p>
+      </div>
+      <div class="testimonial-card p-8 rounded-2xl">
+       <div class="flex items-center mb-4">
+        <div class="w-16 h-16 rounded-full flex items-center justify-center text-3xl mr-4" style="background: linear-gradient(135deg, #ffc371 0%, #ff6b6b 100%);">
+         ð¤
+        </div>
+        <div>
+         <h4 class="font-bold" style="color: #1f2937;">Michael Chen</h4>
+         <div class="text-sm" style="color: #ff6b6b;">
+          â­â­â­â­â­
+         </div>
+        </div>
+       </div>
+       <p style="color: #6b7280;">"Every dish was a masterpiece! The attention to detail and flavor combinations are outstanding. The wine pairing recommendations were spot on."</p>
+      </div>
+      <div class="testimonial-card p-8 rounded-2xl">
+       <div class="flex items-center mb-4">
+        <div class="w-16 h-16 rounded-full flex items-center justify-center text-3xl mr-4" style="background: linear-gradient(135deg, #ff6b6b 0%, #ffc371 100%);">
+         ð¤
+        </div>
+        <div>
+         <h4 class="font-bold" style="color: #1f2937;">Emma Williams</h4>
+         <div class="text-sm" style="color: #ff6b6b;">
+          â­â­â­â­â­
+         </div>
+        </div>
+       </div>
+       <p style="color: #6b7280;">"The perfect venue for our anniversary dinner. The ambiance was romantic, the food was divine, and the staff made us feel like royalty. Highly recommend!"</p>
+      </div>
+      <div class="testimonial-card p-8 rounded-2xl">
+       <div class="flex items-center mb-4">
+        <div class="w-16 h-16 rounded-full flex items-center justify-center text-3xl mr-4" style="background: linear-gradient(135deg, #ffc371 0%, #ff6b6b 100%);">
+         ð¤
+        </div>
+        <div>
+         <h4 class="font-bold" style="color: #1f2937;">David Martinez</h4>
+         <div class="text-sm" style="color: #ff6b6b;">
+          â­â­â­â­â­
+         </div>
+        </div>
+       </div>
+       <p style="color: #6b7280;">"The lobster thermidor is to die for! Chef's expertise really shines through in every bite. This restaurant deserves all the accolades it has received."</p>
+      </div>
+      <div class="testimonial-card p-8 rounded-2xl">
+       <div class="flex items-center mb-4">
+        <div class="w-16 h-16 rounded-full flex items-center justify-center text-3xl mr-4" style="background: linear-gradient(135deg, #ff6b6b 0%, #ffc371 100%);">
+         ð¤
+        </div>
+        <div>
+         <h4 class="font-bold" style="color: #1f2937;">Lisa Anderson</h4>
+         <div class="text-sm" style="color: #ff6b6b;">
+          â­â­â­â­â­
+         </div>
+        </div>
+       </div>
+       <p style="color: #6b7280;">"An unforgettable culinary journey! From the appetizers to the desserts, everything was perfectly executed. The chocolate lava cake alone is worth the visit."</p>
+      </div>
+      <div class="testimonial-card p-8 rounded-2xl">
+       <div class="flex items-center mb-4">
+        <div class="w-16 h-16 rounded-full flex items-center justify-center text-3xl mr-4" style="background: linear-gradient(135deg, #ffc371 0%, #ff6b6b 100%);">
+         ð¤
+        </div>
+        <div>
+         <h4 class="font-bold" style="color: #1f2937;">Robert Taylor</h4>
+         <div class="text-sm" style="color: #ff6b6b;">
+          â­â­â­â­â­
+         </div>
+        </div>
+       </div>
+       <p style="color: #6b7280;">"World-class dining experience! The atmosphere, service, and cuisine all exceeded our expectations. We'll definitely be returning for more special occasions."</p>
+      </div>
+     </div>
+    </div>
+   </section>
+  </div><!-- Contact Page -->
+  <div id="contact-page" class="page">
+   <section class="py-20" style="background-color: #fafbfc; width: 100%; min-height: 100%;">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+     <div class="text-center mb-16">
+      <h2 class="text-5xl font-bold mb-4 section-title" style="color: #1f2937;">Get In Touch</h2>
+      <p class="text-xl" style="color: #6b7280;">We'd love to hear from you</p>
+     </div>
+     <div class="grid md:grid-cols-2 gap-12">
+      <div>
+       <div class="mb-12">
+        <h3 class="text-3xl font-bold mb-8" style="color: #1f2937;">Visit Us</h3>
+        <div class="space-y-6">
+         <div class="flex items-start p-6 rounded-2xl" style="background-color: #ffffff;">
+          <div class="text-4xl mr-4" style="color: #ff6b6b;">
+           ð
+          </div>
+          <div>
+           <h4 class="font-bold text-lg mb-2" style="color: #1f2937;">Address</h4>
+           <p id="contact-address" style="color: #6b7280;">Food Point,near kharghar metro staition,kharghar,navi-mumbai,maharashtra</p>
+          </div>
+         </div>
+         <div class="flex items-start p-6 rounded-2xl" style="background-color: #ffffff;">
+          <div class="text-4xl mr-4" style="color: #ff6b6b;">
+           ð
+          </div>
+          <div>
+           <h4 class="font-bold text-lg mb-2" style="color: #1f2937;">Phone</h4>
+           <p id="contact-phone" style="color: #6b7280;">+91 96373 68223</p>
+          </div>
+         </div>
+         <div class="flex items-start p-6 rounded-2xl" style="background-color: #ffffff;">
+          <div class="text-4xl mr-4" style="color: #ff6b6b;">
+           ð§
+          </div>
+          <div>
+           <h4 class="font-bold text-lg mb-2" style="color: #1f2937;">Email</h4>
+           <p id="contact-email" style="color: #6b7280;">info@foodpoint.com</p>
+          </div>
+         </div>
+         <div class="flex items-start p-6 rounded-2xl" style="background-color: #ffffff;">
+          <div class="text-4xl mr-4" style="color: #ff6b6b;">
+           ð
+          </div>
+          <div>
+           <h4 class="font-bold text-lg mb-2" style="color: #1f2937;">Hours</h4>
+           <p style="color: #6b7280;">Tuesday - Sunday: 10:00 AM - 11:00 PM</p>
+           <p style="color: #6b7280;">Monday: Closed</p>
+          </div>
+         </div>
+        </div>
+       </div>
+       <div>
+        <h3 class="text-2xl font-bold mb-4" style="color: #1f2937;">Follow Our Journey</h3>
+        <div class="flex space-x-4"><a href="#" target="_blank" rel="noopener noreferrer" class="w-14 h-14 rounded-full flex items-center justify-center text-2xl transition-transform hover:scale-110" style="background: linear-gradient(135deg, #ff6b6b 0%, #ffc371 100%);">ð</a> <a href="#" target="_blank" rel="noopener noreferrer" class="w-14 h-14 rounded-full flex items-center justify-center text-2xl transition-transform hover:scale-110" style="background: linear-gradient(135deg, #ffc371 0%, #ff6b6b 100%);">ð·</a> <a href="#" target="_blank" rel="noopener noreferrer" class="w-14 h-14 rounded-full flex items-center justify-center text-2xl transition-transform hover:scale-110" style="background: linear-gradient(135deg, #ff6b6b 0%, #ffc371 100%);">ð¦</a>
+        </div>
+       </div>
+      </div>
+      <div>
+       <form id="contact-form" class="p-8 rounded-2xl" style="background-color: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+        <h3 class="text-2xl font-bold mb-6" style="color: #1f2937;">Send Us a Message</h3>
+        <div class="mb-6"><label for="contact-name" class="block text-sm font-semibold mb-2" style="color: #1f2937;">Your Name</label> <input type="text" id="contact-name" required class="w-full px-4 py-3 rounded-xl border-2 focus:outline-none transition-all" style="border-color: #e5e7eb; background-color: #fafbfc; color: #1f2937;">
+        </div>
+        <div class="mb-6"><label for="contact-email-input" class="block text-sm font-semibold mb-2" style="color: #1f2937;">Email Address</label> <input type="email" id="contact-email-input" required class="w-full px-4 py-3 rounded-xl border-2 focus:outline-none transition-all" style="border-color: #e5e7eb; background-color: #fafbfc; color: #1f2937;">
+        </div>
+        <div class="mb-6"><label for="contact-subject" class="block text-sm font-semibold mb-2" style="color: #1f2937;">Subject</label> <input type="text" id="contact-subject" required class="w-full px-4 py-3 rounded-xl border-2 focus:outline-none transition-all" style="border-color: #e5e7eb; background-color: #fafbfc; color: #1f2937;">
+        </div>
+        <div class="mb-6"><label for="contact-message" class="block text-sm font-semibold mb-2" style="color: #1f2937;">Message</label> <textarea id="contact-message" rows="4" required class="w-full px-4 py-3 rounded-xl border-2 focus:outline-none transition-all" style="border-color: #e5e7eb; background-color: #fafbfc; color: #1f2937;"></textarea>
+        </div>
+        <div id="contact-success" class="hidden mb-6 p-4 rounded-xl" style="background-color: #d1fae5; color: #065f46;">
+         <p class="font-semibold">â Message sent successfully!</p>
+         <p class="text-sm mt-1">We'll get back to you within 24 hours.</p>
+        </div><button type="submit" id="contact-submit-btn" class="w-full btn-modern px-8 py-4 rounded-full text-lg font-bold text-white flex items-center justify-center" style="background: linear-gradient(135deg, #ff6b6b 0%, #ffc371 100%);"> <span id="contact-submit-text">Send Message</span> <span id="contact-loading" class="loading-spinner ml-3 hidden"></span> </button>
+       </form>
+      </div>
+     </div>
+    </div>
+   </section>
+  </div><!-- Booking Page -->
+  <div id="booking-page" class="page">
+   <section class="py-20" style="background-color: #ffffff; width: 100%; min-height: 100%;">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+     <div class="text-center mb-16">
+      <h2 class="text-5xl font-bold mb-4 section-title" style="color: #1f2937;">Reserve Your Table</h2>
+      <p class="text-xl" style="color: #6b7280;">Book your unforgettable dining experience</p>
+     </div>
+     <form id="booking-form" class="p-10 rounded-3xl" style="background-color: #fafbfc; box-shadow: 0 8px 24px rgba(0,0,0,0.1);">
+      <div class="grid md:grid-cols-2 gap-6 mb-6">
+       <div><label for="booking-name" class="block text-sm font-semibold mb-2" style="color: #1f2937;">Full Name *</label> <input type="text" id="booking-name" required class="w-full px-4 py-3 rounded-xl border-2 focus:outline-none transition-all" style="border-color: #e5e7eb; background-color: #ffffff; color: #1f2937;">
+       </div>
+       <div><label for="booking-email" class="block text-sm font-semibold mb-2" style="color: #1f2937;">Email Address *</label> <input type="email" id="booking-email" required class="w-full px-4 py-3 rounded-xl border-2 focus:outline-none transition-all" style="border-color: #e5e7eb; background-color: #ffffff; color: #1f2937;">
+       </div>
+      </div>
+      <div class="grid md:grid-cols-2 gap-6 mb-6">
+       <div><label for="booking-phone" class="block text-sm font-semibold mb-2" style="color: #1f2937;">Phone Number *</label> <input type="tel" id="booking-phone" required class="w-full px-4 py-3 rounded-xl border-2 focus:outline-none transition-all" style="border-color: #e5e7eb; background-color: #ffffff; color: #1f2937;">
+       </div>
+       <div><label for="booking-guests" class="block text-sm font-semibold mb-2" style="color: #1f2937;">Number of Guests *</label> <select id="booking-guests" required class="w-full px-4 py-3 rounded-xl border-2 focus:outline-none transition-all" style="border-color: #e5e7eb; background-color: #ffffff; color: #1f2937;"> <option value="">Select guests</option> <option value="1">1 Guest</option> <option value="2">2 Guests</option> <option value="3">3 Guests</option> <option value="4">4 Guests</option> <option value="5">5 Guests</option> <option value="6">6 Guests</option> <option value="7">7 Guests</option> <option value="8">8 Guests</option> <option value="9">9+ Guests (Call us)</option> </select>
+       </div>
+      </div>
+      <div class="grid md:grid-cols-2 gap-6 mb-6">
+       <div><label for="booking-date" class="block text-sm font-semibold mb-2" style="color: #1f2937;">Reservation Date *</label> <input type="date" id="booking-date" required class="w-full px-4 py-3 rounded-xl border-2 focus:outline-none transition-all" style="border-color: #e5e7eb; background-color: #ffffff; color: #1f2937;">
+       </div>
+       <div><label for="booking-time" class="block text-sm font-semibold mb-2" style="color: #1f2937;">Preferred Time *</label> <select id="booking-time" required class="w-full px-4 py-3 rounded-xl border-2 focus:outline-none transition-all" style="border-color: #e5e7eb; background-color: #ffffff; color: #1f2937;"> <option value="">Select time</option> <option value="17:00">5:00 PM</option> <option value="17:30">5:30 PM</option> <option value="18:00">6:00 PM</option> <option value="18:30">6:30 PM</option> <option value="19:00">7:00 PM</option> <option value="19:30">7:30 PM</option> <option value="20:00">8:00 PM</option> <option value="20:30">8:30 PM</option> <option value="21:00">9:00 PM</option> <option value="21:30">9:30 PM</option> <option value="22:00">10:00 PM</option> </select>
+       </div>
+      </div>
+      <div class="mb-6"><label for="booking-occasion" class="block text-sm font-semibold mb-2" style="color: #1f2937;">Special Occasion</label> <select id="booking-occasion" class="w-full px-4 py-3 rounded-xl border-2 focus:outline-none transition-all" style="border-color: #e5e7eb; background-color: #ffffff; color: #1f2937;"> <option value="">Select occasion (optional)</option> <option value="birthday">ð Birthday Celebration</option> <option value="anniversary">ð Anniversary</option> <option value="business">ð¼ Business Dinner</option> <option value="engagement">ð Engagement</option> <option value="other">â¨ Other Celebration</option> </select>
+      </div>
+      <div class="mb-6"><label for="booking-message" class="block text-sm font-semibold mb-2" style="color: #1f2937;">Special Requests</label> <textarea id="booking-message" rows="4" class="w-full px-4 py-3 rounded-xl border-2 focus:outline-none transition-all" style="border-color: #e5e7eb; background-color: #ffffff; color: #1f2937;" placeholder="Dietary restrictions, seating preferences, allergies, etc."></textarea>
+      </div>
+      <div id="booking-success" class="hidden mb-6 p-5 rounded-xl" style="background-color: #d1fae5; color: #065f46;">
+       <p class="font-bold text-lg">â Reservation Confirmed!</p>
+       <p class="text-sm mt-2">We've sent a confirmation email with all the details. We can't wait to serve you!</p>
+      </div><button type="submit" id="booking-submit-btn" class="w-full btn-modern px-8 py-5 rounded-full text-xl font-bold text-white flex items-center justify-center" style="background: linear-gradient(135deg, #ff6b6b 0%, #ffc371 100%);"> <span id="booking-submit-text">Confirm Reservation</span> <span id="booking-loading" class="loading-spinner ml-3 hidden"></span> </button>
+      <p class="text-center text-sm mt-4" style="color: #9ca3af;">* Required fields. For groups of 10+, please call us directly.</p>
+     </form>
+    </div>
+   </section>
+  </div><!-- Footer -->
+  <footer class="py-16" style="background: linear-gradient(135deg, #1f2937 0%, #111827 100%); width: 100%;">
+   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid md:grid-cols-4 gap-12 mb-12">
+     <div class="md:col-span-2">
+      <div class="flex items-center mb-4">
+       <div class="text-5xl mr-3">
+        ð½ï¸
+       </div>
+       <div>
+        <h3 id="footer-restaurant-name" class="text-3xl font-bold gradient-text">FOODPOINT</h3>
+       </div>
+      </div>
+      <p class="mb-6" style="color: #9ca3af;">Experience the art of fine dining where every dish tells a story and every meal becomes a cherished memory.</p>
+      <div class="flex space-x-4"><a href="#" target="_blank" rel="noopener noreferrer" class="w-12 h-12 rounded-full flex items-center justify-center text-xl transition-all hover:scale-110" style="background-color: rgba(255, 255, 255, 0.1); color: #ffffff;">ð</a> <a href="#" target="_blank" rel="noopener noreferrer" class="w-12 h-12 rounded-full flex items-center justify-center text-xl transition-all hover:scale-110" style="background-color: rgba(255, 255, 255, 0.1); color: #ffffff;">ð·</a> <a href="#" target="_blank" rel="noopener noreferrer" class="w-12 h-12 rounded-full flex items-center justify-center text-xl transition-all hover:scale-110" style="background-color: rgba(255, 255, 255, 0.1); color: #ffffff;">ð¦</a>
+      </div>
+     </div>
+     <div>
+      <h4 class="text-lg font-bold mb-4" style="color: #ffffff;">Quick Links</h4>
+      <div class="space-y-2"><a href="#" data-page="home" class="block transition-colors" style="color: #9ca3af;">Home</a> <a href="#" data-page="menu" class="block transition-colors" style="color: #9ca3af;">Menu</a> <a href="#" data-page="about" class="block transition-colors" style="color: #9ca3af;">About Us</a> <a href="#" data-page="booking" class="block transition-colors" style="color: #9ca3af;">Reservations</a> <a href="#" data-page="contact" class="block transition-colors" style="color: #9ca3af;">Contact</a>
+      </div>
+     </div>
+     <div>
+      <h4 class="text-lg font-bold mb-4" style="color: #ffffff;">Opening Hours</h4>
+      <div class="space-y-2" style="color: #9ca3af;">
+       <p>Tuesday - Thursday</p>
+       <p class="font-semibold">5:00 PM - 10:00 PM</p>
+       <p class="mt-3">Friday - Sunday</p>
+       <p class="font-semibold">5:00 PM - 11:00 PM</p>
+       <p class="mt-3">Monday: Closed</p>
+      </div>
+     </div>
+    </div>
+    <div class="pt-8 border-t text-center" style="border-color: rgba(255, 255, 255, 0.1);">
+     <p id="footer-text" style="color: #9ca3af;">Â© 2024 FOODPOINT Restaurant. All rights reserved.</p>
+     <div class="flex justify-center space-x-6 mt-4"><a href="#" class="text-sm transition-colors" style="color: #9ca3af;">Privacy Policy</a> <a href="#" class="text-sm transition-colors" style="color: #9ca3af;">Terms of Service</a> <a href="#" class="text-sm transition-colors" style="color: #9ca3af;">Accessibility</a>
+     </div>
+    </div>
+   </div>
+  </footer>
+  <script>
+    const defaultConfig = {
+      restaurant_name: "FOODPOINT",
+      tagline: "Where every meal is a masterpiece",
+      hero_title: "Exceptional Culinary Experience",
+      hero_subtitle: "Savor the finest flavors crafted by master chefs using premium ingredients and time-honored techniques",
+      cta_button: "Reserve Your Table",
+      about_title: "Our Culinary Journey",
+      about_description: "For over 25 years, FOODPOINT has been creating unforgettable dining experiences that blend innovation with tradition, served with passion and excellence",
+      contact_address: "123 Culinary Street, Foodie District, New York, NY 10001",
+      contact_phone: "(555) 123-4567",
+      contact_email: "info@foodpoint.com",
+      footer_text: "Â© 2024 FOODPOINT Restaurant. All rights reserved.",
+      primary_color: "#ff6b6b",
+      secondary_color: "#ffc371",
+      background_color: "#fafbfc",
+      text_dark: "#1f2937",
+      text_light: "#6b7280",
+      font_family: "system-ui, -apple-system, sans-serif",
+      font_size: 16
+    };
+
+    let storedBookings = [];
+
+    const dataHandler = {
+      onDataChanged(data) {
+        storedBookings = data;
+      }
+    };
+
+    async function initializeSdk() {
+      if (window.dataSdk) {
+        const result = await window.dataSdk.init(dataHandler);
+        if (!result.isOk) {
+          console.error("Failed to initialize data SDK");
+        }
+      }
+      
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange: async (config) => {
+            const elements = {
+              navRestaurantName: document.getElementById('nav-restaurant-name'),
+              navTagline: document.getElementById('nav-tagline'),
+              heroTitle: document.getElementById('hero-title'),
+              heroSubtitle: document.getElementById('hero-subtitle'),
+              ctaButton: document.getElementById('cta-button'),
+              aboutTitle: document.getElementById('about-title'),
+              aboutDescription: document.getElementById('about-description'),
+              contactAddress: document.getElementById('contact-address'),
+              contactPhone: document.getElementById('contact-phone'),
+              contactEmail: document.getElementById('contact-email'),
+              footerRestaurantName: document.getElementById('footer-restaurant-name'),
+              footerText: document.getElementById('footer-text')
+            };
+
+            if (elements.navRestaurantName) elements.navRestaurantName.textContent = config.restaurant_name || defaultConfig.restaurant_name;
+            if (elements.navTagline) elements.navTagline.textContent = config.tagline || defaultConfig.tagline;
+            if (elements.heroTitle) {
+              const titleParts = (config.hero_title || defaultConfig.hero_title).split('\n');
+              if (titleParts.length > 1) {
+                elements.heroTitle.innerHTML = titleParts.slice(0, -1).join('<br>') + '<br><span class="gradient-text">' + titleParts[titleParts.length - 1] + '</span>';
+              } else {
+                elements.heroTitle.textContent = config.hero_title || defaultConfig.hero_title;
+              }
+            }
+            if (elements.heroSubtitle) elements.heroSubtitle.textContent = config.hero_subtitle || defaultConfig.hero_subtitle;
+            if (elements.ctaButton) elements.ctaButton.innerHTML = (config.cta_button || defaultConfig.cta_button) + '<svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>';
+            if (elements.aboutTitle) elements.aboutTitle.textContent = config.about_title || defaultConfig.about_title;
+            if (elements.aboutDescription) elements.aboutDescription.textContent = config.about_description || defaultConfig.about_description;
+            if (elements.contactAddress) elements.contactAddress.textContent = config.contact_address || defaultConfig.contact_address;
+            if (elements.contactPhone) elements.contactPhone.textContent = config.contact_phone || defaultConfig.contact_phone;
+            if (elements.contactEmail) elements.contactEmail.textContent = config.contact_email || defaultConfig.contact_email;
+            if (elements.footerRestaurantName) elements.footerRestaurantName.textContent = config.restaurant_name || defaultConfig.restaurant_name;
+            if (elements.footerText) elements.footerText.textContent = config.footer_text || defaultConfig.footer_text;
+
+            const customFont = config.font_family || defaultConfig.font_family;
+            const baseFontStack = 'system-ui, -apple-system, sans-serif';
+            const baseSize = config.font_size || defaultConfig.font_size;
+
+            document.body.style.fontFamily = `${customFont}, ${baseFontStack}`;
+            document.body.style.fontSize = `${baseSize}px`;
+          },
+          mapToCapabilities: (config) => ({
+            recolorables: [
+              {
+                get: () => config.primary_color || defaultConfig.primary_color,
+                set: (value) => {
+                  window.elementSdk.config.primary_color = value;
+                  window.elementSdk.setConfig({ primary_color: value });
+                }
+              },
+              {
+                get: () => config.secondary_color || defaultConfig.secondary_color,
+                set: (value) => {
+                  window.elementSdk.config.secondary_color = value;
+                  window.elementSdk.setConfig({ secondary_color: value });
+                }
+              },
+              {
+                get: () => config.background_color || defaultConfig.background_color,
+                set: (value) => {
+                  window.elementSdk.config.background_color = value;
+                  window.elementSdk.setConfig({ background_color: value });
+                }
+              },
+              {
+                get: () => config.text_dark || defaultConfig.text_dark,
+                set: (value) => {
+                  window.elementSdk.config.text_dark = value;
+                  window.elementSdk.setConfig({ text_dark: value });
+                }
+              },
+              {
+                get: () => config.text_light || defaultConfig.text_light,
+                set: (value) => {
+                  window.elementSdk.config.text_light = value;
+                  window.elementSdk.setConfig({ text_light: value });
+                }
+              }
+            ],
+            borderables: [],
+            fontEditable: {
+              get: () => config.font_family || defaultConfig.font_family,
+              set: (value) => {
+                window.elementSdk.config.font_family = value;
+                window.elementSdk.setConfig({ font_family: value });
+              }
+            },
+            fontSizeable: {
+              get: () => config.font_size || defaultConfig.font_size,
+              set: (value) => {
+                window.elementSdk.config.font_size = value;
+                window.elementSdk.setConfig({ font_size: value });
+              }
+            }
+          }),
+          mapToEditPanelValues: (config) => new Map([
+            ["restaurant_name", config.restaurant_name || defaultConfig.restaurant_name],
+            ["tagline", config.tagline || defaultConfig.tagline],
+            ["hero_title", config.hero_title || defaultConfig.hero_title],
+            ["hero_subtitle", config.hero_subtitle || defaultConfig.hero_subtitle],
+            ["cta_button", config.cta_button || defaultConfig.cta_button],
+            ["about_title", config.about_title || defaultConfig.about_title],
+            ["about_description", config.about_description || defaultConfig.about_description],
+            ["contact_address", config.contact_address || defaultConfig.contact_address],
+            ["contact_phone", config.contact_phone || defaultConfig.contact_phone],
+            ["contact_email", config.contact_email || defaultConfig.contact_email],
+            ["footer_text", config.footer_text || defaultConfig.footer_text]
+          ])
+        });
+      }
+    }
+
+    initializeSdk();
+
+    // Multi-page navigation
+    function showPage(pageName) {
+      const pages = document.querySelectorAll('.page');
+      pages.forEach(page => page.classList.remove('active'));
+      
+      const targetPage = document.getElementById(pageName + '-page');
+      if (targetPage) {
+        targetPage.classList.add('active');
+        window.scrollTo(0, 0);
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      const link = e.target.closest('a[data-page]');
+      if (link) {
+        e.preventDefault();
+        const pageName = link.getAttribute('data-page');
+        showPage(pageName);
+        
+        const mobileMenu = document.getElementById('mobile-menu');
+        if (mobileMenu) {
+          mobileMenu.classList.add('hidden');
+        }
+      }
+    });
+
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+
+    if (mobileMenuBtn && mobileMenu) {
+      mobileMenuBtn.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+      });
+    }
+
+    // Navbar scroll effect
+    window.addEventListener('scroll', () => {
+      const navbar = document.getElementById('navbar');
+      if (window.scrollY > 50) {
+        navbar.classList.add('scrolled');
+      } else {
+        navbar.classList.remove('scrolled');
+      }
+    });
+
+    // Menu category filtering
+    const categoryPills = document.querySelectorAll('.category-pill');
+    const menuItems = document.querySelectorAll('.menu-item');
+
+    categoryPills.forEach(pill => {
+      pill.addEventListener('click', () => {
+        const category = pill.dataset.category;
+        
+        categoryPills.forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+        
+        menuItems.forEach(item => {
+          if (item.dataset.category === category) {
+            item.classList.remove('hidden');
+          } else {
+            item.classList.add('hidden');
+          }
+        });
+      });
+    });
+
+    // Booking form
+    const bookingForm = document.getElementById('booking-form');
+    const bookingSubmitBtn = document.getElementById('booking-submit-btn');
+    const bookingSubmitText = document.getElementById('booking-submit-text');
+    const bookingLoading = document.getElementById('booking-loading');
+    const bookingSuccess = document.getElementById('booking-success');
+
+    if (bookingForm) {
+      bookingForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        if (storedBookings.length >= 999) {
+          const errorDiv = document.createElement('div');
+          errorDiv.className = 'mb-6 p-5 rounded-xl';
+          errorDiv.style.backgroundColor = '#fee2e2';
+          errorDiv.style.color = '#991b1b';
+          errorDiv.innerHTML = '<p class="font-bold text-lg">â  Booking Limit Reached</p><p class="text-sm mt-2">We\'ve reached our maximum capacity. Please call us at ' + (window.elementSdk?.config?.contact_phone || defaultConfig.contact_phone) + ' to make a reservation.</p>';
+          bookingSuccess.parentNode.insertBefore(errorDiv, bookingSuccess);
+          setTimeout(() => errorDiv.remove(), 5000);
+          return;
+        }
+        
+        bookingSubmitBtn.disabled = true;
+        bookingSubmitText.textContent = 'Processing...';
+        bookingLoading.classList.remove('hidden');
+        bookingSuccess.classList.add('hidden');
+        
+        const bookingData = {
+          id: Date.now().toString(),
+          type: 'booking',
+          name: document.getElementById('booking-name').value,
+          email: document.getElementById('booking-email').value,
+          phone: document.getElementById('booking-phone').value,
+          date: document.getElementById('booking-date').value,
+          time: document.getElementById('booking-time').value,
+          guests: parseInt(document.getElementById('booking-guests').value),
+          occasion: document.getElementById('booking-occasion').value,
+          message: document.getElementById('booking-message').value,
+          createdAt: new Date().toISOString()
+        };
+        
+        if (window.dataSdk) {
+          const result = await window.dataSdk.create(bookingData);
+          
+          if (result.isOk) {
+            bookingSuccess.classList.remove('hidden');
+            bookingForm.reset();
+          } else {
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'mb-6 p-5 rounded-xl';
+            errorDiv.style.backgroundColor = '#fee2e2';
+            errorDiv.style.color = '#991b1b';
+            errorDiv.innerHTML = '<p class="font-bold text-lg">â  Submission Failed</p><p class="text-sm mt-2">Please try again or call us directly.</p>';
+            bookingSuccess.parentNode.insertBefore(errorDiv, bookingSuccess);
+            setTimeout(() => errorDiv.remove(), 5000);
+          }
+        }
+        
+        bookingSubmitBtn.disabled = false;
+        bookingSubmitText.textContent = 'Confirm Reservation';
+        bookingLoading.classList.add('hidden');
+      });
+    }
+
+    // Contact form
+    const contactForm = document.getElementById('contact-form');
+    const contactSubmitBtn = document.getElementById('contact-submit-btn');
+    const contactSubmitText = document.getElementById('contact-submit-text');
+    const contactLoading = document.getElementById('contact-loading');
+    const contactSuccess = document.getElementById('contact-success');
+
+    if (contactForm) {
+      contactForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        if (storedBookings.length >= 999) {
+          const errorDiv = document.createElement('div');
+          errorDiv.className = 'mb-6 p-4 rounded-xl';
+          errorDiv.style.backgroundColor = '#fee2e2';
+          errorDiv.style.color = '#991b1b';
+          errorDiv.innerHTML = '<p class="font-semibold">â  Message limit reached</p><p class="text-sm mt-1">Please call us at ' + (window.elementSdk?.config?.contact_phone || defaultConfig.contact_phone) + '</p>';
+          contactSuccess.parentNode.insertBefore(errorDiv, contactSuccess);
+          setTimeout(() => errorDiv.remove(), 5000);
+          return;
+        }
+        
+        contactSubmitBtn.disabled = true;
+        contactSubmitText.textContent = 'Sending...';
+        contactLoading.classList.remove('hidden');
+        contactSuccess.classList.add('hidden');
+        
+        const contactData = {
+          id: Date.now().toString(),
+          type: 'contact',
+          name: document.getElementById('contact-name').value,
+          email: document.getElementById('contact-email-input').value,
+          phone: '',
+          date: '',
+          time: '',
+          guests: 0,
+          occasion: '',
+          message: document.getElementById('contact-subject').value + ': ' + document.getElementById('contact-message').value,
+          createdAt: new Date().toISOString()
+        };
+        
+        if (window.dataSdk) {
+          const result = await window.dataSdk.create(contactData);
+          
+          if (result.isOk) {
+            contactSuccess.classList.remove('hidden');
+            contactForm.reset();
+          } else {
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'mb-6 p-4 rounded-xl';
+            errorDiv.style.backgroundColor = '#fee2e2';
+            errorDiv.style.color = '#991b1b';
+            errorDiv.innerHTML = '<p class="font-semibold">    Submission failed</p><p class="text-sm mt-1">Please try again or call us directly.</p>';
+            contactSuccess.parentNode.insertBefore(errorDiv, contactSuccess);
+            setTimeout(() => errorDiv.remove(), 5000);
+          }
+        }
+        
+        contactSubmitBtn.disabled = false;
+        contactSubmitText.textContent = 'Send Message';
+        contactLoading.classList.add('hidden');
+      });
+    }
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a49a223a761edc9',t:'MTc2NDE2MjcwNC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
